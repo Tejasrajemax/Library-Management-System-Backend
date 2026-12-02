@@ -36,9 +36,15 @@ public class StudentController {
     public List<Student> getAllStudents(){
         return studentService.getAllStudents();
     }
+
+// To access data or inactive students list
+    @GetMapping("/students/inactive")
+    public List<Student> getInactiveStudents() {
+        return studentService.getInactiveStudents();
+    }
     
 // To Access Student with specific ID
-    @GetMapping("/students/{enrollmentNo}")
+    @GetMapping("/students/{enrollmentNo:\\d+}")
     public Student getStudentById(@PathVariable Long enrollmentNo){
         return studentService.getStudentById(enrollmentNo);
     }
@@ -50,13 +56,48 @@ public class StudentController {
     }
     
 // Delete the data
-    @DeleteMapping ("/students/{enrollmentNo}")
-    public String deleteStudent(@PathVariable Long enrollmentNo){
-        boolean deleted = studentService.deleteStudent(enrollmentNo);
-        if(!deleted){
+    @DeleteMapping("/students/{enrollmentNo}")
+    public String deleteStudent(@PathVariable Long enrollmentNo) {
+
+        String result = studentService.deleteStudent(enrollmentNo);
+
+        if (result.equals("NOT_FOUND")) {
             return "Student not found";
         }
-        return "Student Deleted Successfully";
+
+        if (result.equals("FINE_PENDING")) {
+            return "Cannot deactivate or delete student. Outstanding fine must be cleared first.";
+        }
+
+        if (result.equals("INACTIVE")) {
+            return "Student marked as inactive successfully";
+        }
+
+        if (result.equals("DELETED")) {
+            return "Student deleted successfully";
+        }
+
+        return "Something went wrong";
+    }
+
+    @PutMapping("students/{enrollmentNo:\\d+}/reactivate")
+    public String reactivateStudent(@PathVariable Long enrollmentNo) {
+        
+        String result = studentService.reactivateStudent(enrollmentNo);
+
+        if(result.equals("NOT_FOUND")){
+            return "Student not Found";
+        }
+
+        if(result.equals("ALREADY_ACTIVE{")){
+            return "Student is Already Active";
+        }
+
+        if(result.equals("REACTIVATED")){
+            return "Student reactivated Successfully";
+        }
+        
+        return "Something went Wrong";
     }
 }
     

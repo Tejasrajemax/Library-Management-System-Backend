@@ -16,8 +16,8 @@ public class FinePayment {
     @Column(name = "enrollment_no", nullable = false)
     private Long enrollmentNo;
 
-    // Unique Cashfree order ID
-    @Column(name = "order_id", nullable = false, unique = true)
+    // Unique Cashfree or cash order ID
+    @Column(name = "order_id", unique = true)
     private String orderId;
 
     private String receiptNumber;

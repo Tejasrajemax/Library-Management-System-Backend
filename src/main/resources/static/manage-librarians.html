@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Librarians</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f4e9;
+            color: #263b2d;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #173f2b;
+            color: #fff8e8;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .content h2 {
+            margin-bottom: 12px;
+            color: #173f2b;
+        }
+
+        .gold-line {
+            width: 65px;
+            height: 4px;
+            background: #b08d45;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #173f2b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .content h3 {
+    color: #173f2b;
+    margin: 25px 0 20px;
+}
+
+#librarianForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+#librarianForm label {
+    font-weight: bold;
+    margin-bottom: -8px;
+}
+
+#librarianForm input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8d2c2;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#librarianForm button {
+    grid-column: 1 / -1;
+    padding: 13px;
+    background: #173f2b;
+    color: #fff8e8;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#librarianForm button:hover {
+    background: #24583c;
+}
+
+@media (max-width: 600px) {
+    #librarianForm {
+        grid-template-columns: 1fr;
+    }
+}
+
+#message {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #edf4ec;
+    border: 1px solid #b08d45;
+    color: #173f2b;
+}
+
+#message h3 {
+    color: #173f2b;
+    margin-bottom: 10px;
+}
+
+#message .librarian-id {
+    font-size: 24px;
+    font-weight: bold;
+    color: #b08d45;
+    margin-top: 8px;
+}
+
+.librarian-list {
+    margin-top: 35px;
+}
+
+.librarian-list h3 {
+    color: #173f2b;
+    margin-bottom: 18px;
+}
+
+
+.librarian-list {
+    margin-top: 35px;
+    background: #fff;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.librarian-list h3 {
+    color: #173f2b;
+    margin-bottom: 18px;
+}
+
+.librarian-list table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: 9px;
+}
+
+.librarian-list th {
+    background: #173f2b;
+    color: #fff8e8;
+    padding: 16px;
+    text-align: left;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+}
+
+.librarian-list td {
+    padding: 16px;
+    border-bottom: 1px solid #e9e3d6;
+    color: #263b2d;
+    font-size: 14px;
+}
+
+.librarian-list tbody tr:nth-child(even) {
+    background: #f7f4e9;
+}
+
+.librarian-list tbody tr:hover {
+    background: #eee7d5;
+}
+
+@media (max-width: 600px) {
+    .librarian-list {
+        overflow-x: auto;
+    }
+
+    .librarian-list table {
+        min-width: 500px;
+    }
+}
+
+
+/* Search Section */
+.search-section {
+    background: #f7f4e9;
+    padding: 22px;
+    border: 1px solid #e5dcc8;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.search-section h3 {
+    color: #173f2b;
+    margin-bottom: 16px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 200px;
+    padding: 13px 15px;
+    border: 1px solid #cfc6b3;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    background: white;
+}
+
+.search-box input:focus {
+    border-color: #b08d45;
+    box-shadow: 0 0 0 3px rgba(176, 141, 69, 0.15);
+}
+
+.search-box button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Action buttons container */
+.actions-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Common button styling */
+.permission-btn,
+.login-unlock-btn {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+/* Grant Permission button */
+.permission-btn {
+    background: #24583d;
+    color: #fffdf7;
+}
+
+.permission-btn:hover {
+    background: #173d2b;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(23, 61, 43, 0.2);
+}
+
+/* Grant Login Unlock button */
+.login-unlock-btn {
+    background: #f5f0e5;
+    color: #92743a;
+    border: 1px solid #d6c49b;
+}
+
+.login-unlock-btn:hover {
+    background: #eae0c8;
+    border-color: #b08d45;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(146, 116, 58, 0.15);
+}
+
+/* Press effect */
+.permission-btn:active,
+.login-unlock-btn:active {
+    transform: translateY(0);
+}
+
+.search-box button:first-of-type {
+    background: #173f2b;
+    color: #fff8e8;
+}
+
+.search-box button:first-of-type:hover {
+    background: #28583d;
+}
+
+.search-box button:last-of-type {
+    background: #b08d45;
+    color: white;
+}
+
+.search-box button:last-of-type:hover {
+    background: #947438;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .search-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box button {
+        width: 100%;
+    }
+}
+
+/* Edit Button */
+.edit-btn {
+    background: #b08d45;
+    color: #ffffff;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.10);
+}
+
+.edit-btn:hover {
+    background: #947438;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 9px rgba(0, 0, 0, 0.15);
+}
+
+.edit-btn:active {
+    transform: scale(0.96);
+}
+
+/* Permission Modal */
+.permission-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 35, 24, 0.65);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.permission-content {
+    background: #fffdf5;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    border-radius: 14px;
+    border: 1px solid #b08d45;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.permission-content h2 {
+    color: #173f2b;
+    margin-bottom: 15px;
+}
+
+.permission-content h3 {
+    color: #173f2b;
+    margin: 22px 0 12px;
+}
+
+.permission-content label {
+    display: block;
+    margin: 13px 0;
+    color: #263b2d;
+    font-weight: 500;
+}
+
+.permission-content input[type="checkbox"] {
+    accent-color: #173f2b;
+    margin-right: 9px;
+}
+
+.permission-content input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 18px;
+    border: 1px solid #d8d0bd;
+    border-radius: 7px;
+}
+
+/* Keep the action column spacious */
+th:last-child,
+td:last-child {
+    min-width: 260px;
+    text-align: center;
+}
+
+/* Give table rows a little more breathing room */
+td {
+    padding: 16px 12px;
+    vertical-align: middle;
+}
+
+/* Align actions neatly */
+.actions-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.permission-content button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px 5px 0 0;
+}
+
+.permission-content button:first-of-type {
+    background: #173f2b;
+    color: #fff8e8;
+}
+
+.permission-content button:last-of-type {
+    background: #e8e1d2;
+    color: #263b2d;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>Manage Librarians</h1>
+            <p>Admin Control Panel</p>
+        </div>
+
+        <div class="content">
+            <h2>Librarian Management</h2>
+            <div class="gold-line"></div>
+
+            <p>Manage your library staff accounts from this page.</p>
+            <h3>Add New Librarian</h3>
+
+<form id="librarianForm">
+
+    <label for="name">Librarian Name</label>
+    <input type="text" id="name" required>
+
+    <label for="phone">Phone Number</label>
+    <input type="tel" id="phone" required>
+
+    <label for="password">Librarian Password</label>
+    <input type="password" id="password" required>
+
+    <label for="adminPassword">Admin Passcode</label>
+    <input type="password" id="adminPassword" required>
+
+    <button type="submit">Create Librarian</button>
+
+</form>
+<div id="message"></div>
+<div class="librarian-list">
+<div class="search-section">
+    <h3>Search Librarian</h3>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="searchLibrarianId"
+            placeholder="Enter Librarian ID (e.g. RA8729)"
+        >
+
+        <button type="button" onclick="searchLibrarian()">
+            Search
+        </button>
+
+        <button type="button" onclick="loadLibrarians()">
+            Show All
+        </button>
+    </div>
+</div>
+    <h3>Existing Librarians</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Librarian ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="librarianTable">
+            <tr>
+                <td colspan="4">Loading librarians...</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+        </div>
+
+        <a href="/admin-dashboard.html" class="back-link">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+<div id="permissionModal" class="permission-modal">
+
+    <div class="permission-content">
+
+        <h2>Grant Update Permission</h2>
+
+        <p>Librarian ID: <strong id="selectedLibrarianId"></strong></p>
+
+        <h3>Allow librarian to update:</h3>
+
+        <label>
+            <input type="checkbox" id="allowName" checked>
+            Name
+        </label>
+
+        <label>
+            <input type="checkbox" id="allowPhone" checked>
+            Phone Number
+        </label>
+
+        <label>
+            <input type="checkbox" id="allowPassword" checked>
+            Password
+        </label>
+
+        <label for="permissionAdminPassword">Admin Passcode</label>
+        <input
+            type="password"
+            id="permissionAdminPassword"
+            placeholder="Enter Admin passcode"
+        >
+
+        <button type="button" onclick="submitPermission()">
+            Grant Permission
+        </button>
+
+        <button type="button" onclick="closePermissionModal()">
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+    
+    document.getElementById("librarianForm").addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const librarianData = {
+            name: document.getElementById("name").value,
+            phone: document.getElementById("phone").value,
+            password: document.getElementById("password").value,
+            adminPassword: document.getElementById("adminPassword").value
+        };
+
+        try {
+            const response = await fetch("/librarians", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(librarianData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert("Error: " + (result.message || "Unable to create librarian"));
+                return;
+            }
+
+            const messageBox = document.getElementById("message");
+
+    messageBox.innerHTML = `
+        <h3>✓ Librarian Created Successfully!</h3>
+        <p>The new librarian account has been created.</p>
+        <p>Generated Librarian ID:</p>
+        <div class="librarian-id">${result.librarianId}</div>
+    `;
+
+    messageBox.style.display = "block";
+
+    document.getElementById("librarianForm").reset();
+
+            document.getElementById("librarianForm").reset();
+
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Something went wrong. Please try again.");
+        }
+
+    });
+
+
+    async function loadLibrarians() {
+        const table = document.getElementById("librarianTable");
+
+        try {
+            const response = await fetch("/librarians");
+
+            if (!response.ok) {
+                throw new Error("Unable to load librarians");
+            }
+
+            const librarians = await response.json();
+
+            table.innerHTML = "";
+
+            if (librarians.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="3">No librarians found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            librarians.forEach(librarian => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${librarian.librarianId}</td>
+            <td>${librarian.name}</td>
+            <td>${librarian.phone}</td>
+    <td>
+        <div class="actions-container">
+            <button class="permission-btn"
+                onclick="grantPermission('${librarian.librarianId}')">
+                🔐 Grant Permission
+            </button>
+
+            <button class="login-unlock-btn"
+                onclick="grantLoginUnlock('${librarian.librarianId}')">
+                🔓 Grant Login Unlock
+            </button>
+        </div>
+    </td>
+        `;
+
+        table.appendChild(row);
+    });
+
+        } catch (error) {
+            console.error(error);
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="3">Error loading librarians.</td>
+                </tr>
+            `;
+        }
+    }
+
+    loadLibrarians();
+
+    async function searchLibrarian() {
+
+        const librarianId = document
+            .getElementById("searchLibrarianId")
+            .value.trim();
+
+        const table = document.getElementById("librarianTable");
+
+        if (!librarianId) {
+            alert("Please enter a Librarian ID.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/librarians");
+
+            if (!response.ok) {
+                throw new Error("Unable to fetch librarians");
+            }
+
+            const librarians = await response.json();
+
+            const librarian = librarians.find(
+                item => item.librarianId.toLowerCase() === librarianId.toLowerCase()
+            );
+
+            table.innerHTML = "";
+
+            if (!librarian) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="4">No librarian found with ID: ${librarianId}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const row = document.createElement("tr");
+
+            // Add Librarian ID, Name, and Phone cells
+[librarian.librarianId, librarian.name, librarian.phone]
+    .forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+    });
+
+// Add Actions cell
+const actionsCell = document.createElement("td");
+
+actionsCell.innerHTML = `
+    <div class="actions-container">
+
+        <button class="permission-btn"
+            onclick="grantPermission('${librarian.librarianId}')">
+            🔐 Grant Permission
+        </button>
+
+        <button class="login-unlock-btn"
+            onclick="grantLoginUnlock('${librarian.librarianId}')">
+            🔓 Login Unlock
+        </button>
+
+    </div>
+`;
+
+row.appendChild(actionsCell);
+
+            table.appendChild(row);
+
+        } catch (error) {
+            console.error(error);
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4">Error searching for librarian.</td>
+                </tr>
+            `;
+        }
+    }
+
+
+    async function editLibrarian(librarianId) {
+
+        try {
+            // Get the existing librarian details
+            const response = await fetch("/librarians");
+
+            if (!response.ok) {
+                throw new Error("Unable to fetch librarian details");
+            }
+
+            const librarians = await response.json();
+
+            const librarian = librarians.find(
+                item => item.librarianId === librarianId
+            );
+
+            if (!librarian) {
+                alert("Librarian not found!");
+                return;
+            }
+
+            // Ask Admin for updated details
+            const newName = prompt("Enter new name:", librarian.name);
+
+            if (newName === null) return;
+
+            const newPhone = prompt("Enter new phone number:", librarian.phone);
+
+            if (newPhone === null) return;
+
+            // Ask for Admin passcode
+            const adminPassword = prompt("Enter Admin passcode to confirm changes:");
+
+            if (adminPassword === null) return;
+
+            // Send updated details to backend
+            const updateResponse = await fetch(
+                `/librarians/${encodeURIComponent(librarianId)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: newName,
+                        phone: newPhone,
+                        adminPassword: adminPassword
+                    })
+                }
+            );
+
+            if (!updateResponse.ok) {
+                throw new Error("Unable to update librarian");
+            }
+
+            alert("Librarian updated successfully!");
+
+            loadLibrarians();
+
+        } catch (error) {
+            console.error(error);
+            alert("Error updating librarian. Please check the details.");
+        }
+    }
+
+
+    function grantPermission(librarianId) {
+
+        // Remember which librarian Admin selected
+        document.getElementById("selectedLibrarianId").textContent =
+            librarianId;
+
+        // Clear the previous Admin passcode
+        document.getElementById("permissionAdminPassword").value = "";
+
+        // Open the permission panel
+        document.getElementById("permissionModal").style.display = "flex";
+    }
+
+
+    function closePermissionModal() {
+
+        // Close the permission panel
+        document.getElementById("permissionModal").style.display = "none";
+
+    }
+
+
+    async function submitPermission() {
+
+        const librarianId =
+            document.getElementById("selectedLibrarianId").textContent;
+
+        const permissionData = {
+            allowName: document.getElementById("allowName").checked,
+            allowPhone: document.getElementById("allowPhone").checked,
+            allowPassword: document.getElementById("allowPassword").checked,
+            adminPassword: document.getElementById("permissionAdminPassword").value
+        };
+
+        if (!permissionData.allowName &&
+            !permissionData.allowPhone &&
+            !permissionData.allowPassword) {
+
+            alert("Please select at least one permission.");
+            return;
+        }
+
+        if (!permissionData.adminPassword.trim()) {
+            alert("Please enter Admin passcode.");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/librarians/${encodeURIComponent(librarianId)}/permissions`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(permissionData)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(result.message || "Unable to grant permission.");
+                return;
+            }
+
+            alert("Permission granted successfully!");
+
+            closePermissionModal();
+
+        } catch (error) {
+            console.error("Permission error:", error);
+            alert("Something went wrong. Please try again.");
+        }
+    }
+
+
+    async function grantLoginUnlock(librarianId) {
+
+        const adminPassword = prompt("Enter Admin passcode to grant login unlock:");
+
+        if (adminPassword === null) {
+            return;
+        }
+
+        if (!adminPassword.trim()) {
+            alert("Admin passcode is required.");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/librarians/${encodeURIComponent(librarianId)}/login-unlock`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        adminPassword: adminPassword
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(result.message || "Unable to grant login unlock.");
+                return;
+            }
+
+            alert(
+                "Login unlock granted successfully!\n" +
+                "Librarian ID: " + result.librarianId + "\n" +
+                "Expires at: " + result.expiresAt
+            );
+
+        } catch (error) {
+            console.error("Login unlock error:", error);
+            alert("Something went wrong while granting login unlock.");
+        }
+    }
+
+</script>
+
+</body>
+</html>

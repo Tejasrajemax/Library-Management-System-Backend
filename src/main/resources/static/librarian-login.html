@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Librarian Login | Library Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f0e5;
+            font-family: Georgia, serif;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #fffdf7;
+            padding: 42px 35px;
+            border-radius: 14px;
+            border: 1px solid #d6c49b;
+            box-shadow: 0 12px 35px rgba(20, 50, 35, 0.12);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #173d2b;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #82765f;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            color: #254c38;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d6c49b;
+            border-radius: 7px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            outline: none;
+            background: #fffefa;
+        }
+
+        input:focus {
+            border-color: #b08d45;
+            box-shadow: 0 0 0 3px rgba(176, 141, 69, 0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            border: none;
+            background: none;
+            color: #92743a;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #173d2b;
+            color: #fffdf7;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-btn:hover {
+            background: #24583d;
+        }
+
+        .unlock-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #d6c49b;
+            border-radius: 7px;
+            background: #fffdf7;
+            color: #92743a;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .unlock-btn:hover {
+            background: #f5f0e5;
+            border-color: #b08d45;
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            min-height: 18px;
+            color: #a33b32;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid #e7dec9;
+            color: #92743a;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">📚</div>
+
+        <h1>Librarian Login</h1>
+
+        <p class="subtitle">
+            Welcome back. Please sign in to continue.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="librarianId">Librarian ID</label>
+
+            <input
+                type="text"
+                id="librarianId"
+                placeholder="Enter your Librarian ID"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword()"
+                >
+                    Show
+                </button>
+
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                Librarian Login
+            </button>
+
+            <button type="button" class="unlock-btn" onclick="loginWithUnlock()">
+                Forgot Password? Use Admin Login Unlock
+            </button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <div class="footer">
+            LIBRARY MANAGEMENT SYSTEM
+            <br><br>
+            Authorized Library Staff Only
+        </div>
+
+    </div>
+
+    <script>
+
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const button = document.querySelector(".toggle-password");
+
+            if (password.type === "password") {
+                password.type = "text";
+                button.innerText = "Hide";
+            } else {
+                password.type = "password";
+                button.innerText = "Show";
+            }
+        }
+
+        document.getElementById("loginForm").addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const librarianId =
+                    document.getElementById("librarianId").value;
+
+                const password =
+                    document.getElementById("password").value;
+
+                const message =
+                    document.getElementById("message");
+
+                const loginBtn =
+                    document.getElementById("loginBtn");
+
+                try {
+
+                    loginBtn.disabled = true;
+                    loginBtn.innerText = "Signing in...";
+                    message.innerText = "";
+
+                    const response = await fetch("/auth/librarian-login", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            librarianId: librarianId,
+                            password: password
+                        })
+
+                    });
+
+                    const data = await response.json();
+
+                    if (
+                        !response.ok ||
+                        data.message !== "Librarian Login Succesfully"
+                    ) {
+                        throw new Error(
+                            data.message || "Invalid Librarian credentials"
+                        );
+                    }
+
+                    message.style.color = "#24583d";
+                    message.innerText = "Login successful!";
+
+                    window.location.href = "/librarian-dashboard.html";
+
+                } catch (error) {
+
+                    message.style.color = "#a33b32";
+                    message.innerText = error.message;
+
+                    loginBtn.disabled = false;
+                    loginBtn.innerText = "Librarian Login";
+
+                }
+
+            }
+        );
+
+    async function loginWithUnlock() {
+
+        const librarianId =
+            document.getElementById("librarianId").value.trim();
+
+        const message =
+            document.getElementById("message");
+
+        const loginBtn =
+            document.getElementById("loginBtn");
+
+        if (!librarianId) {
+            message.style.color = "#a33b32";
+            message.innerText = "Please enter your Librarian ID first.";
+            return;
+        }
+
+        try {
+
+            loginBtn.disabled = true;
+            loginBtn.innerText = "Unlocking login...";
+            message.innerText = "";
+
+            const response = await fetch("/auth/librarian-unlock-login", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    librarianId: librarianId
+                })
+
+            });
+
+            const responseText = await response.text();
+
+            let data = {};
+
+            if (responseText) {
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    data = { message: responseText };
+                }
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || `Login unlock failed. HTTP ${response.status}`
+                );
+            }
+
+            message.style.color = "#24583d";
+            message.innerText = "Login unlocked! Redirecting...";
+
+            window.location.href = "/librarian-reset-password.html";
+
+        } catch (error) {
+
+            message.style.color = "#a33b32";
+            message.innerText = error.message;
+
+            loginBtn.disabled = false;
+            loginBtn.innerText = "Librarian Login";
+
+        }
+    }
+
+    </script>
+
+</body>
+</html>
+

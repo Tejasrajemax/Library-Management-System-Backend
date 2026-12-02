@@ -96,6 +96,7 @@
         <p>Amount Paid: <span id="amount"></span></p>
         <p>Order ID: <span id="orderId"></span></p>
         <p>Payment Reference ID: <span id="cfPaymentId"></span></p>
+        <p>Payment Method: <span id="paymentMethod"></span></p>
         <p>Payment Status: <span id="status"></span></p>
         <p>Payment Date: <span id="paidAt"></span></p>
     </div>
@@ -104,75 +105,123 @@
         Print Receipt
     </button>
 
-    <button onclick="window.location.href='/student-dashboard.html'">
+    <button onclick="window.location.href='/manage-students.html'">
         Back to Dashboard
     </button>
 
     <script>
 
-        async function verifyPayment() {
+        
+async function verifyPayment() {
+    const message = document.getElementById("message");
+    const params = new URLSearchParams(window.location.search);
 
-            const message = document.getElementById("message");
+    const orderId = params.get("order_id");
+    const paymentMethod = params.get("payment_method");
+    const paymentId = params.get("payment_id");
 
-            const params = new URLSearchParams(window.location.search);
+    try {
+        let response;
 
-            const orderId = params.get("order_id");
+        // CASH PAYMENT RECEIPT
+        if (paymentMethod === "cash") {
+
+            if (!paymentId) {
+                throw new Error("Payment ID not found.");
+            }
+
+            response = await fetch(
+                `/payments/receipt/${encodeURIComponent(paymentId)}`
+            );
+
+        } else {
+            // CASHFREE PAYMENT VERIFICATION
 
             if (!orderId) {
-                message.innerText = "Order ID not found.";
-                return;
+                throw new Error("Order ID not found.");
             }
 
-            try {
-
-                const response = await fetch(
-                    `/payments/verify/${encodeURIComponent(orderId)}`,
-                    {
-                        method: "POST"
-                    }
-                );
-
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(
-                        data.message || "Payment verification failed."
-                    );
-                }
-
-                if (data.status === "PAID") {
-    document.getElementById("heading").innerText = "Payment Successful!";
-    message.innerText = "Your fine has been paid successfully.";
-
-    document.getElementById("studentName").innerText = data.studentName;
-    document.getElementById("enrollmentNo").innerText = data.enrollmentNo;
-    document.getElementById("amount").innerText =
-        "\u20B9" + Number(data.amount).toFixed(2);
-    document.getElementById("orderId").innerText = data.orderId;
-    const year = new Date(data.paidAt).getFullYear();
-document.getElementById("receiptNumber").innerText =
-    data.receiptNumber || "Not available";
-    document.getElementById("cfPaymentId").innerText =
-        data.cfPaymentId || "Not available";
-    document.getElementById("status").innerText = data.status;
-document.getElementById("paidAt").innerText =
-    data.paidAt
-        ? new Date(data.paidAt).toLocaleString("en-IN")
-        : "Not available";
-    document.getElementById("receipt").style.display = "block";
-} else {
-    message.innerText =
-        "Payment is not confirmed. Current status: " + data.status;
-}
-
-            } catch (error) {
-
-                message.innerText = error.message;
-                console.error(error);
-
-            }
+            response = await fetch(
+                `/payments/verify/${encodeURIComponent(orderId)}`,
+                { method: "POST" }
+            );
         }
 
-        verifyPayment();
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to retrieve payment details."
+            );
+        }
+
+        if (data.status !== "PAID") {
+            throw new Error(
+                "Payment is not confirmed. Current status: " + data.status
+            );
+        }
+
+        document.getElementById("heading").innerText =
+            "Payment Successful!";
+
+        message.innerText = paymentMethod === "cash"
+            ? "Your cash fine payment has been recorded successfully."
+            : "Your fine has been paid successfully.";
+
+        document.getElementById("receiptNumber").innerText =
+            data.receiptNumber || "Not available";
+
+        document.getElementById("studentName").innerText =
+            data.studentName || "Not available";
+
+        document.getElementById("enrollmentNo").innerText =
+            data.enrollmentNo || "Not available";
+
+        document.getElementById("amount").innerText =
+            "\u20B9" + Number(data.amount).toFixed(2);
+
+        document.getElementById("orderId").innerText =
+            data.orderId || "Not applicable";
+
+        document.getElementById("cfPaymentId").innerText =
+            data.cfPaymentId || "Not applicable";
+
+        document.getElementById("paymentMethod").innerText =
+            paymentMethod === "cash" ? "Cash" : "Online (Cashfree)";
+
+        document.getElementById("status").innerText = data.status;
+
+        document.getElementById("paidAt").innerText =
+            data.paidAt
+                ? new Date(data.paidAt).toLocaleString("en-IN")
+                : "Not available";
+
+const orderRow = document.getElementById("orderRow");
+
+if (orderRow) {
+    orderRow.style.display =
+        paymentMethod === "cash" ? "none" : "block";
+}
+
+const cfPaymentRow = document.getElementById("cfPaymentId")?.parentElement;
+
+if (cfPaymentRow) {
+    cfPaymentRow.style.display =
+        paymentMethod === "cash" ? "none" : "block";
+}
+
+        document.getElementById("receipt").style.display = "block";
+
+    } catch (error) {
+        document.getElementById("heading").innerText =
+            "Payment Result";
+
+        message.innerText = error.message;
+        console.error(error);
+    }
+}
+
+verifyPayment();
 
     </script>
 

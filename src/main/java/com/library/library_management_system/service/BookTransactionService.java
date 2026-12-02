@@ -41,7 +41,7 @@ public class BookTransactionService {
     // used to guarantee that a group of database operation either succeed completely or fail completely
     // Issued Book
     @Transactional
-    public BookTransaction createBookTransaction(BookTransaction bookTransaction){
+    public BookTransaction createBookTransaction(BookTransaction bookTransaction, String librarianId){
         // Validate Student
         Student student = studentRepository
             .findByEnrollmentNo(bookTransaction.getEnrollmentNo())
@@ -53,9 +53,17 @@ public class BookTransactionService {
             .orElseThrow(() -> new RuntimeException("Book Not Found"));
         
         // Validate Librarian
-        Librarian librarian = librarianRepository
-            .findByLibrarianId(bookTransaction.getLibrarianId())
+        if(librarianId != null){
+            Librarian librarian = librarianRepository
+            .findByLibrarianId(librarianId)
             .orElseThrow(() -> new RuntimeException("Librarian Not Found"));
+            // Set Authentication Librarian ID in Transaction
+            bookTransaction.setLibrarianId(librarian.getLibrarianId());
+        }
+        else{
+            bookTransaction.setLibrarianId(null);
+        }
+        
 
         // Check max 4 Active Book
         long ActiveB = bookTransactionRepository

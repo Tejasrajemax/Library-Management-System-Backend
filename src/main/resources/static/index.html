@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f1e7;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 430px;
+            padding: 35px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        h1 {
+            color: #24563d;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        .role-button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .admin {
+            background: #24563d;
+            color: white;
+        }
+
+        .librarian {
+            background: #b18a45;
+            color: white;
+        }
+
+        .role-button:hover {
+            opacity: 0.9;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #888;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Library Management System</h1>
+
+        <p class="subtitle">
+            Welcome! Select your account type to continue.
+        </p>
+
+        <button class="role-button admin"
+                onclick="window.location.href='/admin-login.html'">
+            Admin Login
+        </button>
+
+        <button class="role-button librarian"
+                onclick="window.location.href='/librarian-login.html'">
+            Librarian Login
+        </button>
+
+        <p class="footer">
+            Library Management System
+        </p>
+
+    </div>
+
+</body>
+</html>

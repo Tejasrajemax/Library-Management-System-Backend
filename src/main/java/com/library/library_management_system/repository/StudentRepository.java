@@ -1,5 +1,6 @@
 package com.library.library_management_system.repository;
 
+import java.util.List;
 import java.util.Optional;
 import com.library.library_management_system.model.Student;
 
@@ -15,4 +16,7 @@ public interface StudentRepository extends JpaRepository <Student, Long> {
     Optional<Student> findByEnrollmentNo(Long enrollmentNo);
 
     boolean existsByEnrollmentNo(Long enrollmentNo);
+
+    List<Student> findByActiveTrue();
+    List<Student> findByActiveFalse();
 }

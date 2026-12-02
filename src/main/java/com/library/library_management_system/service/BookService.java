@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.library.library_management_system.model.Book;
 import com.library.library_management_system.repository.BookRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class BookService {
     private final BookRepository bookRepository;
@@ -61,4 +63,38 @@ public class BookService {
         bookRepository.delete(existingBook);
         return true;
     }
+
+    // Count total books in database
+    public long getTotalBooks() {
+        return bookRepository.count();
+    }
+
+    @Transactional
+    public Book adjustBookQuantity(String bookCode, int quantityChange){
+        Book book = bookRepository.findByBookCode(bookCode).orElse(null);
+        if(book == null){
+            return null;
+        }
+
+        if(quantityChange == 0){
+            throw new IllegalArgumentException("Quantity change cannot be Zero");
+        }
+
+        int newTotalCopies = book.getTotalCopies() + quantityChange;
+        int newAvailableCopies = book.getAvailableCopies() + quantityChange;
+
+        if(newTotalCopies < 0){
+            throw new IllegalArgumentException("Total Copies cannot be negative");
+        }
+
+        if(newAvailableCopies < 0){
+            throw new IllegalArgumentException("Cannot decrease quantity because some Copies are currently Issued");
+        }
+        book.setTotalCopies(newTotalCopies);
+        book.setAvailableCopies(newAvailableCopies);
+
+        return bookRepository.save(book);
+    }
+
+
 }

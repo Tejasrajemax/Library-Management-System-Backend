@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History | Library Management System</title>
+
+    <style>
+        :root {
+            --green: #183f35;
+            --green-light: #28594b;
+            --ivory: #f8f5ec;
+            --gold: #c9a45c;
+            --dark: #26352f;
+            --white: #ffffff;
+            --border: #ddd8c9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--ivory);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--green);
+            color: var(--ivory);
+            padding: 30px 40px;
+            border-bottom: 5px solid var(--gold);
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #e5dcc5;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .back-dashboard {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: var(--green);
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .back-dashboard:hover {
+            color: var(--green-light);
+            transform: translateX(-3px);
+        }
+
+        section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(24, 63, 53, 0.08);
+            border: 1px solid var(--border);
+        }
+
+        section h2 {
+            color: var(--green);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        /* Transaction History Table */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+#transactionsTable {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    background: var(--white);
+}
+
+#transactionsTable th,
+#transactionsTable td {
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+#transactionsTable th {
+    background: var(--green);
+    color: var(--white);
+    font-size: 14px;
+}
+
+#transactionsTable td {
+    font-size: 14px;
+}
+
+#transactionsTable tbody tr:nth-child(even) {
+    background: var(--ivory);
+}
+
+#transactionsTable tbody tr:hover {
+    background: #e9efe9;
+}
+
+        @media (max-width: 600px) {
+            header {
+                padding: 25px 20px;
+            }
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            main {
+                width: 95%;
+            }
+
+            section {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Transaction History</h1>
+        <p>View and track all book transactions in the library</p>
+    </header>
+
+    <main>
+
+        <a href="admin-dashboard.html" class="back-dashboard">
+            ← Back to Admin Dashboard
+        </a>
+
+        <section>
+            <h2>All Transactions</h2>
+
+            <input
+    type="text"
+    id="transactionSearch"
+    placeholder="Search by transaction ID, enrollment number, or book code..."
+>
+<div class="table-container">
+
+    <table id="transactionsTable">
+        <thead>
+            <tr>
+                <th>Transaction ID</th>
+                <th>Enrollment No.</th>
+                <th>Book Code</th>
+                <th>Librarian ID</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Fine Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="transactionsTableBody">
+            <!-- Transactions will be loaded here -->
+        </tbody>
+    </table>
+
+</div>
+
+
+        </section>
+
+    </main>
+
+    <script>
+
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+        
+    let allTransactions = [];
+
+    // Load all transactions from the backend
+    async function loadTransactions() {
+        const tableBody = document.getElementById("transactionsTableBody");
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9">Loading transactions...</td>
+            </tr>
+        `;
+
+        try {
+            const response = await fetch("/book_transactions");
+
+            if (!response.ok) {
+                throw new Error("Failed to load transactions.");
+            }
+
+            allTransactions = await response.json();
+
+            displayTransactions(allTransactions);
+
+        } catch (error) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9">${error.message}</td>
+                </tr>
+            `;
+        }
+    }
+
+    // Display transactions in the table
+    function displayTransactions(transactions) {
+        const tableBody = document.getElementById("transactionsTableBody");
+
+        if (!transactions || transactions.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9">No transactions found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = transactions.map(transaction => `
+            <tr>
+                <td>${transaction.id ?? "-"}</td>
+                <td>${transaction.enrollmentNo ?? "-"}</td>
+                <td>${transaction.bookCode ?? "-"}</td>
+                <td>${transaction.librarianId ?? "-"}</td>
+                <td>${transaction.issueDate ?? "-"}</td>
+                <td>${transaction.dueDate ?? "-"}</td>
+                <td>${transaction.returnDate ?? "-"}</td>
+                <td>₹${transaction.fineAmount ?? 0}</td>
+                <td>${transaction.status ?? "-"}</td>
+            </tr>
+        `).join("");
+    }
+
+    // Search transactions
+    document.getElementById("transactionSearch").addEventListener("input", function () {
+        const searchValue = this.value.toLowerCase().trim();
+
+        const filteredTransactions = allTransactions.filter(transaction =>
+            String(transaction.id ?? "").toLowerCase().includes(searchValue) ||
+            String(transaction.enrollmentNo ?? "").toLowerCase().includes(searchValue) ||
+            String(transaction.bookCode ?? "").toLowerCase().includes(searchValue)
+        );
+
+        displayTransactions(filteredTransactions);
+    });
+
+// Load transactions when the page opens
+    loadTransactions();
+</script>
+</body>
+</html>

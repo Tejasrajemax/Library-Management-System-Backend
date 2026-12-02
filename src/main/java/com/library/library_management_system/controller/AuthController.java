@@ -1,8 +1,15 @@
 package com.library.library_management_system.controller;
 
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.library.library_management_system.service.AuthService;
+import com.library.library_management_system.service.LibrarianLoginUnlockService;
+import com.library.library_management_system.service.LibrarianService;
+import com.library.library_management_system.dto.LibrarianResetPasswordRequest;
+import com.library.library_management_system.dto.LibrarianUnlockLoginRequest;
+import com.library.library_management_system.model.Librarian;
+import com.library.library_management_system.model.LibrarianLoginUnlock;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,11 +18,14 @@ import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -24,9 +34,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class AuthController {
 
     private final AuthService authService;
+    private final SecurityContextRepository securityContextRepository;
+    private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
+    private final LibrarianLoginUnlockService loginUnlockService;
+    private final LibrarianService librarianService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, SessionAuthenticationStrategy sessionAuthenticationStrategy, SecurityContextRepository securityContextRepository, LibrarianLoginUnlockService loginUnlockService, LibrarianService librarianService) {
         this.authService = authService;
+        this.securityContextRepository = securityContextRepository;
+        this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
+        this.loginUnlockService = loginUnlockService;
+        this.librarianService = librarianService;
     }
 
 // Frontend sends the Admin ID and password.
@@ -65,20 +83,17 @@ public class AuthController {
         SecurityContextHolder.setContext(securityContext);
 
         // create Session
-        HttpSession session = request.getSession(true);
+        sessionAuthenticationStrategy.onAuthentication(authentication, request, response);
         
-// HttpSessionSecurityContextRepository : Spring Security class responsible for storing and retrieving the SecurityContext using an HTTP session.
-// SPRING_SECURITY_CONTEXT_KEY : predefined constant containing the session attribute name that Spring Security expects.
+
         // Save Security Context
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,securityContext);
+        securityContextRepository.saveContext(securityContext, request, response);
 
         return Map.of("message", "Admin Login Successfully");
     }
 
-
-
     @PostMapping("/auth/librarian-login")
-    public Map<String, String> librarianLogin(@RequestBody Map<String, String> loginData, HttpSession session) {
+    public Map<String, String> librarianLogin(@RequestBody Map<String, String> loginData, HttpServletRequest request, HttpServletResponse response) {
         String librarianId = loginData.get("librarianId");
         String password = loginData.get("password");
 
@@ -87,18 +102,81 @@ public class AuthController {
             return Map.of("message", "Invalid Librarian Id or Password");
         }
 
-        session.setAttribute("loggedInUser", librarianId);
-        session.setAttribute("role", "LIBRARIAN");
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(librarianId, null,
+                                                            List.of(new SimpleGrantedAuthority("ROLE_LIBRARIAN")));
         
+        SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+        securityContext.setAuthentication(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        sessionAuthenticationStrategy.onAuthentication(authentication, request, response);
+        securityContextRepository.saveContext(securityContext, request, response);
+    
         return Map.of("message", "Librarian Login Succesfully");
     }
+
+    @PostMapping("/auth/librarian-unlock-login")
+    public Map<String, String> librarianUnlockLogin(@RequestBody LibrarianUnlockLoginRequest loginData,
+                                                    HttpServletRequest request, HttpServletResponse response) {
+        String librarianId = loginData.getLibrarianId();
+
+        // Find and maintain the One time Unlock
+        LibrarianLoginUnlock unlock = loginUnlockService.consumeValidUnlock(librarianId)
+                                                        .orElseThrow(() -> new ResponseStatusException(
+                                                                    HttpStatus.UNAUTHORIZED, "No Valid Login Unlock Found"));
+
+        // Create a Restricted authentication role
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(librarianId, null,
+                                                                                List.of(new SimpleGrantedAuthority("ROLE_PASSWORD_RESET")));
+        
+        // Create a Security Context
+        SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+        securityContext.setAuthentication(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        // Create session and Save Authentication
+        sessionAuthenticationStrategy.onAuthentication(authentication, request, response);
+        securityContextRepository.saveContext(securityContext, request, response);
+
+        return Map.of("message", "Temporary login Successfully. Please Reset your Password. ");
+    }
+
 
     @PostMapping("/auth/logout")
     public Map<String, String> logout(HttpSession session) {
 
-// destroys the current login session, so the user is logged out.
+    // clears the current request's authentication information.
+        SecurityContextHolder.clearContext();
+
+    // destroys the existing login session.
         session.invalidate();
+
         return Map.of("message", "Logout Successful");
+    }
+
+// Password Reset
+    @PostMapping("/auth/librarian-reset-password")
+    public Map<String, String> resetLibrarianPassword(@RequestBody LibrarianResetPasswordRequest request, HttpSession session) {
+        String librarianId = SecurityContextHolder.getContext().getAuthentication()
+                                                            .getName();
+        String newPassword = request.getNewPassword();
+
+        // Reject an Empty Password
+        if(newPassword == null || newPassword.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password can't be Empty");
+        }
+
+        // Update Password using existing service Method
+        Librarian updatedLibrarian = librarianService.updateLibrarianProfile(librarianId,null,null,newPassword);
+        if(updatedLibrarian == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Librarian not Found");
+        }
+
+        // End the Restricted Session after Password reset
+        SecurityContextHolder.clearContext();
+        session.invalidate();
+
+        return Map.of("message", "Password reset Successfully. Please log in using your new Password");
     }
     
 }

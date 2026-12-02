@@ -160,7 +160,7 @@ public class CashfreePaymentService {
     public FinePayment verifyPayment(String orderId) {
 
         // 1. Find payment record in MySQL
-        FinePayment payment = finePaymentRepository.findByOrderId(orderId)
+        FinePayment payment = finePaymentRepository.findByOrderIdForUpdate(orderId)
                 .orElseThrow(() -> new RuntimeException("Order Id Not Found"));
 
         // 2. If already paid, do not deduct again
@@ -273,4 +273,57 @@ public class CashfreePaymentService {
 
         return finePaymentRepository.save(payment);
     }
+
+    // Record Cash Fine Payment
+    @Transactional
+    public FinePayment recordCashPayment(Long enrollmentNo, BigDecimal amount){
+
+        // Find Student
+        Student student = studentRepository.findByEnrollmentNo(enrollmentNo).orElseThrow(() -> new RuntimeException("Student not Found"));
+
+        // Validate Amount
+        if(amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new RuntimeException("Payment must be Greater than Zero");
+        }
+
+        // Check Outstanding Fine
+        BigDecimal currentFine = student.getFineBalance();
+        if(currentFine == null || currentFine.compareTo(BigDecimal.ZERO) <= 0){
+            throw new RuntimeException("No OutStanding Fine");
+        }
+
+        if(amount.compareTo(currentFine) > 0) {
+            throw new RuntimeException("Payment cannot Exceed Outstanding fine");
+        }
+
+        // deduct fine from student balance
+        student.setFineBalance(currentFine.subtract(amount));
+        studentRepository.save(student);
+
+        // Create Cash payment Record
+        FinePayment payment = new FinePayment();
+        payment.setEnrollmentNo(enrollmentNo);
+        payment.setOrderId(null);
+        payment.setAmount(amount);
+        payment.setCurrency("INR");
+        payment.setStatus(PaymentStatus.PAID);
+        payment.setPaidAt(LocalDateTime.now());
+        // Save first to generate payment ID
+        payment = finePaymentRepository.save(payment);
+
+        // Generate permanent receipt number
+        String receiptNumber = "CASH-" + payment.getPaidAt().getYear() + "-"
+                + String.format("%06d", payment.getId());
+
+        payment.setReceiptNumber(receiptNumber);
+
+        return finePaymentRepository.save(payment);
+    }
+
+    // Get all fine payment history
+    public List<FinePayment> getAllFinePayments() {
+        return finePaymentRepository.findAll();
+    }
+
+
 }

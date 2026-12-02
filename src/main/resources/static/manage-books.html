@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Books | Library Management System</title>
+
+    <style>
+        :root {
+            --green: #183f35;
+            --green-light: #28594b;
+            --ivory: #f8f5ec;
+            --gold: #c9a45c;
+            --dark: #26352f;
+            --white: #ffffff;
+            --border: #ddd8c9;
+            --danger: #b84040;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--ivory);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--green);
+            color: var(--ivory);
+            padding: 30px 40px;
+            border-bottom: 5px solid var(--gold);
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #e5dcc5;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(24, 63, 53, 0.08);
+            border: 1px solid var(--border);
+        }
+
+        section h2 {
+            color: var(--green);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            margin-top: 7px;
+            background: var(--ivory);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--green-light);
+            box-shadow: 0 0 0 3px rgba(40, 89, 75, 0.12);
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+
+        #addBookForm button {
+            grid-column: 1 / -1;
+            background: var(--green);
+            color: var(--white);
+        }
+
+        #searchBooks {
+            margin-bottom: 20px;
+            background: var(--ivory);
+        }
+
+        #booksContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 25px 20px;
+            }
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            main {
+                width: 95%;
+            }
+
+            section {
+                padding: 18px;
+            }
+
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+.book-code {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.book-card-actions .delete-book-btn {
+    background: var(--danger);
+}
+
+.empty-books {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--ivory);
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 14px;
+    border-top: 5px solid var(--gold);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.quantity-help {
+    color: #666;
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#saveQuantityBtn {
+    background: var(--green);
+    color: white;
+}
+
+.cancel-btn {
+    background: #ddd8c9;
+    color: var(--dark);
+}
+
+#quantityMessage {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+
+.book-card-actions .adjust-quantity-btn {
+    background: var(--green);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+}
+
+.book-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.2s;
+}
+
+.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(24, 63, 53, 0.12);
+}
+
+.book-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.book-card h3 {
+    color: var(--green);
+    margin-bottom: 10px;
+}
+
+.book-card p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.book-quantity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.quantity-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #e4efe7;
+    color: var(--green);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    min-height: 42px;
+}
+
+.book-card-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 180px;
+}
+
+.book-card-actions button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.adjust-quantity-btn {
+    background: var(--green);
+    color: white;
+}
+
+.transaction-history-btn {
+    background: var(--green-light);
+    color: white;
+}
+
+/* Transaction History Popup */
+#bookHistoryModal .modal-content {
+    max-width: 1000px;
+    width: 95%;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+#historyBookInfo {
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: var(--dark);
+    font-weight: bold;
+}
+
+/* History table wrapper */
+#bookHistoryContainer {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+/* Transaction history table */
+.history-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.history-table th,
+.history-table td {
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.history-table th {
+    background: var(--green);
+    color: white;
+    font-size: 14px;
+}
+
+.history-table td {
+    font-size: 14px;
+    color: var(--dark);
+}
+
+.history-table tbody tr:nth-child(even) {
+    background: #f8f5ec;
+}
+
+.history-table tbody tr:hover {
+    background: #e9efe9;
+}
+
+/* Transaction status */
+.history-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.history-status.returned {
+    background: #dcefe3;
+    color: #23643c;
+}
+
+.history-status.issued {
+    background: #fff0cf;
+    color: #8a5b00;
+}
+
+/* Empty/error message */
+.history-empty {
+    padding: 25px;
+    text-align: center;
+    color: #777;
+    background: #f8f5ec;
+    border-radius: 10px;
+}
+
+/* Popup buttons */
+#bookHistoryModal .modal-actions {
+    justify-content: flex-end;
+}
+
+.back-dashboard {
+    display: inline-block;
+    margin: 0 0 25px 0;
+    color: var(--green);
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-dashboard:hover {
+    color: var(--green-light);
+    transform: translateX(-3px);
+}
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Manage Books</h1>
+        <p>Manage your library's book collection</p>
+    </header>
+
+    <main>
+    <a href="admin-dashboard.html" class="back-dashboard">
+        ← Back to Admin Dashboard
+    </a>
+        <!-- Add Book Section -->
+        <section id="addBookSection">
+            <h2>Add New Book</h2>
+
+            <form id="addBookForm">
+                <label for="bookTitle">Book Title</label>
+                <input type="text" id="bookTitle" required>
+
+                <label for="bookAuthor">Author</label>
+                <input type="text" id="bookAuthor" required>
+
+                <label for="totalCopies">Total Copies</label>
+                <input type="number" id="totalCopies" min="1" required>
+
+                <button type="submit">Add Book</button>
+            </form>
+        </section>
+
+
+        
+        <!-- Book List Section -->
+        <section id="bookListSection">
+            <h2>All Books</h2>
+
+            <input
+                type="text"
+                id="searchBooks"
+                placeholder="Search by book code, title, or author..."
+            >
+
+            <div id="booksContainer">
+                <!-- Books will be displayed here using JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <div id="quantityModal" class="modal">
+    <div class="modal-content">
+        <h2>Adjust Book Quantity</h2>
+
+        <p id="quantityBookInfo"></p>
+
+        <label for="quantityChange">Quantity Change</label>
+        <input type="number" id="quantityChange"
+            placeholder="Example: 5 or -2">
+
+        <p class="quantity-help">
+            Use a positive number to add copies and a negative number to remove copies.
+        </p>
+
+        <div class="modal-actions">
+            <button id="saveQuantityBtn">Save Changes</button>
+            <button id="cancelQuantityBtn" class="cancel-btn">Cancel</button>
+        </div>
+
+        <p id="quantityMessage"></p>
+    </div>
+</div>
+
+<!-- Transaction History Popup -->
+<div id="bookHistoryModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+
+        <h2>Book Transaction History</h2>
+
+        <p id="historyBookInfo"></p>
+
+        <div id="bookHistoryContainer">
+            <p>Transaction history will appear here.</p>
+        </div>
+
+        <div class="modal-actions">
+            <button id="closeHistoryBtn" class="cancel-btn">
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Issue Book Popup -->
+<div id="issueBookModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Issue Book</h2>
+
+        <p id="issueBookInfo" style="margin-bottom: 20px; font-weight: bold;"></p>
+
+        <label for="issueEnrollmentNo">
+            Student Enrollment Number
+        </label>
+
+        <input
+            type="number"
+            id="issueEnrollmentNo"
+            placeholder="Enter enrollment number"
+            required
+        >
+
+        <p id="issueBookMessage"></p>
+
+        <div class="modal-actions">
+
+            <button id="confirmIssueBookBtn">
+                Confirm Issue
+            </button>
+
+            <button id="cancelIssueBookBtn" class="cancel-btn">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+    
+let allBooks = [];
+let selectedBookCode = null;
+let selectedIssueBookCode = null;
+const addBookForm = document.getElementById("addBookForm");
+const addBookMessage = document.getElementById("addBookMessage");
+
+addBookForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("bookTitle").value.trim();
+    const author = document.getElementById("bookAuthor").value.trim();
+    const totalCopies = Number(document.getElementById("totalCopies").value);
+
+    const bookData = {
+        title: title,
+        author: author,
+        totalCopies: totalCopies,
+        availableCopies: totalCopies
+    };
+
+    try {
+
+        const response = await fetch("/books", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(bookData)
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to add book");
+        }
+
+        const savedBook = await response.json();
+
+        addBookMessage.textContent =
+            `Book added successfully! Book Code: ${savedBook.bookCode}`;
+
+        addBookMessage.style.color = "green";
+
+        addBookForm.reset();
+        loadBooks();
+    } catch (error) {
+
+        addBookMessage.textContent =
+            "Unable to add book. Please try again.";
+
+        addBookMessage.style.color = "red";
+    }
+
+});
+
+// Load all books from the backend
+async function loadBooks() {
+
+    const booksContainer = document.getElementById("booksContainer");
+
+    booksContainer.innerHTML = "<p>Loading books...</p>";
+
+    try {
+
+        const response = await fetch("/books");
+
+        if (!response.ok) {
+            throw new Error("Failed to load books");
+        }
+
+        allBooks = await response.json();
+
+        displayBooks(allBooks);
+
+    } catch (error) {
+
+        booksContainer.innerHTML =
+            `<p class="empty-books">Unable to load books.</p>`;
+    }
+}
+
+
+// Display books as cards
+function displayBooks(books) {
+    const booksContainer = document.getElementById("booksContainer");
+
+    if (!books || books.length === 0) {
+        booksContainer.innerHTML =
+            `<p class="empty-books">No books found in the library.</p>`;
+        return;
+    }
+
+    booksContainer.innerHTML = books.map(book => `
+        <div class="book-card">
+            <div class="book-card-info">
+                <span class="book-code">${book.bookCode}</span>
+                <h3>${book.title}</h3>
+                <p><strong>Author:</strong> ${book.author}</p>
+
+                <div class="book-quantity">
+                    <span class="quantity-badge">Total: ${book.totalCopies}</span>
+                    <span class="quantity-badge">Available: ${book.availableCopies}</span>
+                    <span class="quantity-badge">Issued: ${book.totalCopies - book.availableCopies}</span>
+                </div>
+            </div>
+
+            <div class="book-card-actions">
+                <button class="adjust-quantity-btn"
+                        onclick="adjustQuantity('${book.bookCode}')">
+                    Adjust Quantity
+                </button>
+
+                <button class="transaction-history-btn"
+                        onclick="viewBookTransactionHistory('${book.bookCode}')">
+                    Transaction History
+                </button>
+
+                <button class="adjust-quantity-btn"
+                    onclick="openIssueBookPopup('${book.bookCode}', '${book.title}')"
+                    ${book.availableCopies <= 0 ? "disabled" : ""}>
+                Issue Book
+            </button>
+
+            </div>
+        </div>
+    `).join("");
+}
+
+
+// Load books when the page opens
+loadBooks();
+
+// Search books by book code, title, or author
+document.getElementById("searchBooks").addEventListener("input", function() {
+
+    const searchValue = this.value.toLowerCase().trim();
+
+    const filteredBooks = allBooks.filter(book =>
+        book.bookCode.toLowerCase().includes(searchValue) ||
+        book.title.toLowerCase().includes(searchValue) ||
+        book.author.toLowerCase().includes(searchValue)
+    );
+
+    displayBooks(filteredBooks);
+});
+
+// Open the Adjust Quantity popup
+function adjustQuantity(bookCode) {
+    selectedBookCode = bookCode;
+
+    const book = allBooks.find(b => b.bookCode === bookCode);
+
+    if (!book) {
+        alert("Book not found.");
+        return;
+    }
+
+    document.getElementById("quantityBookInfo").textContent =
+        `${book.title} (${book.bookCode}) | Total: ${book.totalCopies} | Available: ${book.availableCopies}`;
+
+    document.getElementById("quantityChange").value = "";
+    document.getElementById("quantityMessage").textContent = "";
+
+    document.getElementById("quantityModal").style.display = "flex";
+}
+
+// Cancel / close popup
+document.getElementById("cancelQuantityBtn").addEventListener("click", function() {
+    document.getElementById("quantityModal").style.display = "none";
+});
+
+// Save quantity adjustment
+document.getElementById("saveQuantityBtn").addEventListener("click", async function() {
+    const quantityChange = Number(
+        document.getElementById("quantityChange").value
+    );
+
+    const quantityMessage = document.getElementById("quantityMessage");
+
+    if (!quantityChange || !Number.isInteger(quantityChange)) {
+        quantityMessage.textContent = "Enter a non-zero whole number.";
+        quantityMessage.style.color = "red";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/books/${encodeURIComponent(selectedBookCode)}/quantity`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    quantityChange: quantityChange
+                })
+            }
+        );
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(errorMessage || "Quantity adjustment failed");
+        }
+
+        quantityMessage.textContent = "Quantity updated successfully!";
+        quantityMessage.style.color = "green";
+
+        // Refresh the book list
+        await loadBooks();
+
+        // Close popup after a short moment
+        setTimeout(() => {
+            document.getElementById("quantityModal").style.display = "none";
+        }, 800);
+
+    } catch (error) {
+        quantityMessage.textContent = error.message;
+        quantityMessage.style.color = "red";
+    }
+});
+
+// View transaction history for a specific book
+async function viewBookTransactionHistory(bookCode) {
+    const modal = document.getElementById("bookHistoryModal");
+    const historyBookInfo = document.getElementById("historyBookInfo");
+    const historyContainer = document.getElementById("bookHistoryContainer");
+
+    const book = allBooks.find(b => b.bookCode === bookCode);
+
+    // Open the popup
+    modal.style.display = "flex";
+
+    historyBookInfo.textContent = book
+        ? `${book.title} (${book.bookCode})`
+        : `Book Code: ${bookCode}`;
+
+    historyContainer.innerHTML = "<p>Loading transaction history...</p>";
+
+    try {
+        const response = await fetch(
+            `/book_transactions/${encodeURIComponent(bookCode)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load transaction history.");
+        }
+
+        const transactions = await response.json();
+
+        if (transactions.length === 0) {
+            historyContainer.innerHTML = `
+                <p class="history-empty">
+                    No transaction history found for this book.
+                </p>
+            `;
+            return;
+        }
+
+        historyContainer.innerHTML = `
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Enrollment No.</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${transactions.map(transaction => `
+                        <tr>
+                            <td>${transaction.id}</td>
+                            <td>${transaction.enrollmentNo}</td>
+                            <td>${transaction.issueDate || "-"}</td>
+                            <td>${transaction.dueDate || "-"}</td>
+                            <td>${transaction.returnDate || "-"}</td>
+                            <td>₹${transaction.fineAmount ?? 0}</td>
+                            <td>
+                                <span class="history-status ${String(transaction.status).toLowerCase()}">
+                                    ${transaction.status}
+                                </span>
+                            </td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        `;
+
+    } catch (error) {
+        historyContainer.innerHTML = `
+            <p class="history-empty">
+                ${error.message || "Unable to load transaction history."}
+            </p>
+        `;
+    }
+}
+// Close the transaction history popup
+document.getElementById("closeHistoryBtn").addEventListener("click", function() {
+    document.getElementById("bookHistoryModal").style.display = "none";
+});
+
+
+// Open Issue Book Popup
+function openIssueBookPopup(bookCode, bookTitle) {
+
+    selectedIssueBookCode = bookCode;
+
+    document.getElementById("issueBookInfo").textContent =
+        "Book: " + bookTitle + " | Book Code: " + bookCode;
+
+    document.getElementById("issueEnrollmentNo").value = "";
+    document.getElementById("issueBookMessage").textContent = "";
+
+    document.getElementById("issueBookModal").style.display = "flex";
+}
+
+
+// Close Issue Book Popup
+document.getElementById("cancelIssueBookBtn")
+    .addEventListener("click", function() {
+
+        document.getElementById("issueBookModal").style.display = "none";
+    });
+
+
+// Confirm Issue Book
+document.getElementById("confirmIssueBookBtn")
+    .addEventListener("click", async function() {
+
+        const enrollmentNo =
+            document.getElementById("issueEnrollmentNo").value.trim();
+
+        const message =
+            document.getElementById("issueBookMessage");
+
+        if (!enrollmentNo) {
+            message.textContent = "Please enter student enrollment number.";
+            message.style.color = "red";
+            return;
+        }
+
+        try {
+
+            const response = await fetch("/book_transactions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    enrollmentNo: Number(enrollmentNo),
+                    bookCode: selectedIssueBookCode
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || "Unable to issue book.");
+            }
+
+            message.textContent = "Book issued successfully!";
+            message.style.color = "green";
+
+            await loadBooks();
+
+            setTimeout(() => {
+                document.getElementById("issueBookModal").style.display = "none";
+            }, 1000);
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        }
+    });
+
+</script>
+
+</body>
+</html>

@@ -1,6 +1,5 @@
 package com.library.library_management_system.service;
 
-import com.library.library_management_system.controller.LibrarianController;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -9,8 +8,6 @@ import com.library.library_management_system.repository.LibrarianRepository;
 
 @Service
 public class AuthService {
-
-    private final LibrarianController librarianController;
     private final LibrarianService librarianService;
     private final AdminConfig adminConfig;
     private final LibrarianRepository librarianRepository;
@@ -20,7 +17,7 @@ public class AuthService {
     public AuthService(
             AdminConfig adminConfig,
             LibrarianRepository librarianRepository,
-            PasswordEncoder passwordEncoder, LibrarianService librarianService, LibrarianController librarianController) {
+            PasswordEncoder passwordEncoder, LibrarianService librarianService) {
 
         this.adminConfig = adminConfig;
         this.librarianRepository = librarianRepository;
@@ -28,7 +25,6 @@ public class AuthService {
 
         this.adminPasswordHash = passwordEncoder.encode(adminConfig.getAdminPassword());
         this.librarianService = librarianService;
-        this.librarianController = librarianController;
     }
 
 // Verify Admin Password & Id
@@ -37,6 +33,9 @@ public class AuthService {
             return false;
         }
         return passwordEncoder.matches(password, adminPasswordHash);
+    }
+    public boolean verifyAdminPassword(String password) {
+        return password != null && passwordEncoder.matches(password, adminPasswordHash);
     }
 
 // Verify Librarian Paddword & Id

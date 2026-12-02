@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Reports</title>
+
+    <style>
+        :root {
+            --green: #164438;
+            --ivory: #f7f4ea;
+            --gold: #c99a3d;
+            --white: #ffffff;
+            --border: #ddd6c5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: var(--ivory);
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        main {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-dashboard {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--green);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-dashboard:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            color: var(--green);
+            margin-top: 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.report-card {
+    background: #f7f4ea;
+    border: 1px solid #ddd6c5;
+    border-left: 5px solid #c99a3d;
+    border-radius: 12px;
+    padding: 22px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.report-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+}
+
+.report-card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #164438;
+}
+
+.report-number {
+    margin: 0;
+    font-size: 28px;
+    font-weight: bold;
+    color: #164438;
+}
+    </style>
+</head>
+
+<body>
+
+    <main>
+
+        <a href="admin-dashboard.html" class="back-dashboard">
+            ← Back to Admin Dashboard
+        </a>
+
+        <h1>Library Reports</h1>
+<div class="report-grid">
+
+    <div class="report-card">
+        <h3>Total Book Titles</h3>
+        <p class="report-number" id="totalTitles">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Total Book Copies</h3>
+        <p class="report-number" id="totalCopies">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Available Copies</h3>
+        <p class="report-number" id="availableCopies">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Currently Issued Copies</h3>
+        <p class="report-number" id="issuedCopies">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Active Students</h3>
+        <p class="report-number" id="activeStudents">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Inactive Students</h3>
+        <p class="report-number" id="inactiveStudents">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Total Transactions</h3>
+        <p class="report-number" id="totalTransactions">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Books Currently Issued</h3>
+        <p class="report-number" id="currentlyIssued">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Books Returned</h3>
+        <p class="report-number" id="returnedBooks">0</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Fine Payments Collected</h3>
+        <p class="report-number" id="fineCollected">₹0.00</p>
+    </div>
+
+    <div class="report-card">
+        <h3>Outstanding Student Fines</h3>
+        <p class="report-number" id="outstandingFines">₹0.00</p>
+    </div>
+
+</div>
+    </main>
+
+    <script>
+
+        if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+    
+async function loadReports() {
+    try {
+        const [booksRes, activeStudentsRes, inactiveStudentsRes, transactionsRes, paymentsRes] =
+            await Promise.all([
+                fetch('/books'),
+                fetch('/students'),
+                fetch('/students/inactive'),
+                fetch('/book_transactions'),
+                fetch('/payments/history')
+            ]);
+
+        if (!booksRes.ok || !activeStudentsRes.ok || !inactiveStudentsRes.ok ||
+            !transactionsRes.ok || !paymentsRes.ok) {
+            throw new Error('Failed to fetch report data');
+        }
+
+        const books = await booksRes.json();
+        const activeStudents = await activeStudentsRes.json();
+        const inactiveStudents = await inactiveStudentsRes.json();
+        const transactions = await transactionsRes.json();
+        const payments = await paymentsRes.json();
+
+        // Book statistics
+        const totalTitles = books.length;
+
+        const totalCopies = books.reduce(
+            (sum, book) => sum + (book.totalCopies || 0), 0
+        );
+
+        const availableCopies = books.reduce(
+            (sum, book) => sum + (book.availableCopies || 0), 0
+        );
+
+        const issuedCopies = totalCopies - availableCopies;
+
+        // Transaction statistics
+        const currentlyIssued = transactions.filter(
+            transaction => transaction.status === 'ISSUED'
+        ).length;
+
+        const returnedBooks = transactions.filter(
+            transaction => transaction.status === 'RETURNED'
+        ).length;
+
+        // Fine payment statistics
+        const fineCollected = payments
+            .filter(payment => payment.status === 'PAID')
+            .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+
+        // Outstanding fine statistics
+        const outstandingFines =
+            [...activeStudents, ...inactiveStudents].reduce(
+                (sum, student) => sum + Number(student.fineBalance || 0), 0
+            );
+
+        // Display values
+        document.getElementById('totalTitles').textContent = totalTitles;
+        document.getElementById('totalCopies').textContent = totalCopies;
+        document.getElementById('availableCopies').textContent = availableCopies;
+        document.getElementById('issuedCopies').textContent = issuedCopies;
+
+        document.getElementById('activeStudents').textContent = activeStudents.length;
+        document.getElementById('inactiveStudents').textContent = inactiveStudents.length;
+
+        document.getElementById('totalTransactions').textContent = transactions.length;
+        document.getElementById('currentlyIssued').textContent = currentlyIssued;
+        document.getElementById('returnedBooks').textContent = returnedBooks;
+
+        document.getElementById('fineCollected').textContent =
+            '₹' + fineCollected.toFixed(2);
+
+        document.getElementById('outstandingFines').textContent =
+            '₹' + outstandingFines.toFixed(2);
+
+    } catch (error) {
+        console.error('Error loading reports:', error);
+        alert('Unable to load report data. Please check your backend and try again.');
+    }
+}
+
+loadReports();
+</script>
+</body>
+</html>

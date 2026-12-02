@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
+import com.library.library_management_system.model.BookTransaction;
 //  Import Student and StudentRepository module here
 import com.library.library_management_system.model.Student;
+import com.library.library_management_system.repository.BookTransactionRepository;
 import com.library.library_management_system.repository.StudentRepository;
 
 // Stereotype package to use Service
@@ -19,10 +21,11 @@ public class StudentService {
     // service needs the repository to communicate with the database.
 
     private final StudentRepository studentRepository;
-
+    private final BookTransactionRepository bookTransactionRepository;
     // Spring automatically gives StudentRepository object to Constructor
-    public StudentService(StudentRepository studentRepository){
+    public StudentService(StudentRepository studentRepository, BookTransactionRepository bookTransactionRepository){
         this.studentRepository = studentRepository;
+        this.bookTransactionRepository = bookTransactionRepository;
     }
 
     // Generate Random Enrollment
@@ -46,16 +49,36 @@ public class StudentService {
     }
 
     public List<Student> getAllStudents(){
-        return studentRepository.findAll();
+        return studentRepository.findByActiveTrue();
     }
 
+    public List<Student> getInactiveStudents() {
+        return studentRepository.findByActiveFalse();
+    }
+
+    public String reactivateStudent(Long enrollmentNo){
+        Student student = studentRepository.findByEnrollmentNo(enrollmentNo).orElse(null);
+        if(student == null){
+            return  "NOT_FOUND";
+        }
+        if(student.isActive()){
+            return "ALREADY_ACTIVE";
+        }
+
+        student.setActive(true);
+        studentRepository.save(student);
+
+        return "REACTIVATED";
+    }
+
+
     public Student getStudentById(Long enrollmentNo){
-        return studentRepository.findById(enrollmentNo).orElse(null);
+        return studentRepository.findByEnrollmentNo(enrollmentNo).orElse(null);
     }
 
     public Student updateStudent(Long enrollmentNo, Student updatedStudent){
         // Find the Student is it in database
-        Student existingStudent = studentRepository.findById(enrollmentNo).orElse(null);
+        Student existingStudent = studentRepository.findByEnrollmentNo(enrollmentNo).orElse(null);
 
         if (existingStudent == null){
             return null;
@@ -68,11 +91,30 @@ public class StudentService {
         return studentRepository.save(existingStudent);
     }
 
-    public boolean deleteStudent(Long enrollmentNo){
-        if(!studentRepository.existsById(enrollmentNo)){
-            return false;
+    public String deleteStudent(Long enrollmentNo) {
+
+        // Find student using enrollment number
+        Student student = studentRepository.findByEnrollmentNo(enrollmentNo).orElse(null);
+
+        if (student == null) {
+            return "NOT_FOUND";
         }
-        studentRepository.deleteById(enrollmentNo);
-        return true;
+
+        // Validate outstanding fine
+        if (student.getFineBalance() != null
+                && student.getFineBalance().compareTo(BigDecimal.ZERO) > 0) {
+            return "FINE_PENDING";
+        }
+
+        // Never physically delete the student
+        student.setActive(false);
+        studentRepository.save(student);
+
+        return "INACTIVE";
+    }
+
+// It counts all student records in your database.
+    public long getTotalStudents() {
+        return studentRepository.count();
     }
 }

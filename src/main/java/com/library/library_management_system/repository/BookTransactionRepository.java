@@ -8,23 +8,26 @@ import java.util.List;
 public interface BookTransactionRepository extends JpaRepository<BookTransaction, Long> {
 
     // Find all transactions of a particular book
-    List<BookTransaction> findByBookCode(String bookCode);
+        List<BookTransaction> findByBookCode(String bookCode);
 
     // Find all transactions of a particular student
-    List<BookTransaction> findByEnrollmentNo(Long enrollmentNo);
+        List<BookTransaction> findByEnrollmentNo(Long enrollmentNo);
 
     // Find all active issued books of a student
-    List<BookTransaction> findByEnrollmentNoAndStatus(
-            Long enrollmentNo,
-            BookTransaction.TransactionStatus status
-    );
+        List<BookTransaction> findByEnrollmentNoAndStatus(
+                Long enrollmentNo,
+                BookTransaction.TransactionStatus status
+        );
 
     // Count active issued books of a student
-    long countByEnrollmentNoAndStatus(
-            Long enrollmentNo,
-            BookTransaction.TransactionStatus status
-    );
+        long countByEnrollmentNoAndStatus(
+                Long enrollmentNo,
+                BookTransaction.TransactionStatus status
+        );
 
     // Find all transactions handled by a librarian
-    List<BookTransaction> findByLibrarianId(String librarianId);
+        List<BookTransaction> findByLibrarianId(String librarianId);
+        
+    // tO COUNT no. of book issued or return
+        long countByStatus(BookTransaction.TransactionStatus status);
 }

@@ -24,7 +24,7 @@ public class BookTransaction {
     @Column(name = "book_code", nullable = false)
     private String bookCode;
 
-    @Column(name = "librarian_id", nullable = false)
+    @Column(name = "librarian_id", nullable = true)
     private String librarianId;
 
     @Column(name = "issue_date", nullable = false)
@@ -109,4 +109,8 @@ public class BookTransaction {
     public void setFineAmount(BigDecimal fineAmount){
         this.fineAmount = fineAmount;
     }
+
+    public void setEnrollmentNo(Long enrollmentNo) {
+    this.enrollmentNo = enrollmentNo;
+}
 }

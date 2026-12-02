@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.library.library_management_system.model.FinePayment;
+import com.library.library_management_system.model.FinePayment.PaymentStatus;
 import com.library.library_management_system.model.Student;
+import com.library.library_management_system.repository.FinePaymentRepository;
 import com.library.library_management_system.repository.StudentRepository;
 import com.library.library_management_system.service.CashfreePaymentService;
 
@@ -17,7 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
+import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 
@@ -26,10 +28,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class CashfreePaymentController {
     private final CashfreePaymentService cashfreePaymentService;
     private final StudentRepository studentRepository;
+    private final FinePaymentRepository finePaymentRepository;
 // Contructor dependency Injection : Spring automatically provides the CashfreePaymentService (ya or koi Services) object to the controller.
-    public CashfreePaymentController(CashfreePaymentService cashfreePaymentService,StudentRepository studentRepository) {
+    public CashfreePaymentController(CashfreePaymentService cashfreePaymentService,StudentRepository studentRepository, FinePaymentRepository finePaymentRepository) {
         this.cashfreePaymentService = cashfreePaymentService;
         this.studentRepository = studentRepository;
+        this.finePaymentRepository = finePaymentRepository;
     }
 
     // Create Cashfree payment order
@@ -77,4 +81,56 @@ public class CashfreePaymentController {
         "status", payment.getStatus(),
         "paidAt", payment.getPaidAt() ));
     }
+
+// Get all the fine Payment History
+    @GetMapping("/history")
+    public List<FinePayment> getAllFinePayments() {
+        return cashfreePaymentService.getAllFinePayments();
+    }
+
+// Record Cash Fine Payment
+    @PostMapping("/cash/{enrollmentNo}")
+    public ResponseEntity<?> recordCashPayment(@PathVariable Long enrollmentNo, @RequestBody Map<String, BigDecimal> request) {
+        BigDecimal amount = request.get("amount");
+
+        FinePayment payment = cashfreePaymentService.recordCashPayment(enrollmentNo, amount);
+        Student student = studentRepository.findByEnrollmentNo(enrollmentNo).orElseThrow(() -> new RuntimeException("Student not Found"));
+
+        return ResponseEntity.ok(Map.of(
+                        "paymentId", payment.getId(),
+                        "message", "Cash Payment Recorded Successfully",
+                        "studentName", student.getName(),
+                        "enrollmentNo", payment.getEnrollmentNo(),
+                        "amount", payment.getAmount(),
+                        "receiptNumber", payment.getReceiptNumber(),
+                        "status", payment.getStatus(),
+                        "paidAt", payment.getPaidAt() ));
+    }
+
+    // Get Cash Payment Receipt
+@GetMapping("/receipt/{paymentId}")
+public ResponseEntity<?> getPaymentReceipt(@PathVariable Long paymentId) {
+
+    FinePayment payment = finePaymentRepository.findById(paymentId)
+            .orElseThrow(() -> new RuntimeException("Payment Not Found"));
+
+    if (payment.getStatus() != PaymentStatus.PAID) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("message", "Payment is not completed."));
+    }
+
+    Student student = studentRepository.findByEnrollmentNo(payment.getEnrollmentNo())
+            .orElseThrow(() -> new RuntimeException("Student Not Found"));
+
+    return ResponseEntity.ok(Map.of(
+            "studentName", student.getName(),
+            "enrollmentNo", payment.getEnrollmentNo(),
+            "amount", payment.getAmount(),
+            "receiptNumber", payment.getReceiptNumber(),
+            "orderId", payment.getOrderId() == null ? "" : payment.getOrderId(),
+            "cfPaymentId", payment.getCfPaymentId() == null ? "" : payment.getCfPaymentId(),
+            "status", payment.getStatus(),
+            "paidAt", payment.getPaidAt()
+    ));
+}
 }

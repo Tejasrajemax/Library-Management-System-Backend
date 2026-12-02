@@ -33,3 +33,7 @@ JSON is a common format for exchanging information between applications.
 CSRF : (Cross-Site Request Forgery) CSRF protection makes sure that requests made using your login session are genuinely intended by you.
 Security Filter Chain: Checks authentication and permissions for incoming requests.
 
+HttpSessionSecurityContextRepository : Spring Security class responsible for storing and retrieving the SecurityContext using an HTTP session.
+SPRING_SECURITY_CONTEXT_KEY : predefined constant containing the session attribute name that Spring Security expects.
+
+"Optional"<LibrarianLoginUnlock> → the method may return an unlock record, or it may return nothing.

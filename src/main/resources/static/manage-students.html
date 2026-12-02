@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Students | Library System</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f0e5;
+        color: #173d2b;
+        padding: 30px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        background: #fffdf7;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(20, 50, 35, 0.08);
+    }
+
+    h1 {
+        color: #173d2b;
+        margin-bottom: 25px;
+    }
+
+    .section {
+    margin-top: 25px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e5dfd2;
+    border-radius: 12px;
+}
+
+.section h2 {
+    margin-bottom: 20px;
+    color: #173d2b;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 450px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input {
+    padding: 13px 14px;
+    border: 1px solid #d8d2c5;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fffdf7;
+    color: #173d2b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #24563a;
+    box-shadow: 0 0 0 3px rgba(36, 86, 58, 0.12);
+}
+
+button {
+    padding: 12px 16px;
+    background: #24563a;
+    color: white;
+    border: 1px solid #24563a;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    background: #173d2b;
+    box-shadow: 0 4px 10px rgba(23, 61, 43, 0.15);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:hover {
+    background: #173d2b;
+}
+
+#formMessage {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e5dfd2;
+    vertical-align: middle;
+}
+
+td {
+    line-height: 1.5;
+}
+
+th {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+th {
+    background: #24563a;
+    color: white;
+}
+
+tbody tr:hover {
+    background: #f5f0e5;
+    transition: background 0.2s ease;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(36, 86, 58, 0.08);
+}
+
+td {
+    color: #333;
+}
+
+.search-container {
+    margin: 20px 0;
+    max-width: 450px;
+}
+
+#studentSearch {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+#studentSearch:focus {
+    outline: none;
+    border-color: #2f6b48;
+}
+
+.popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.popup-box {
+    background: #fffdf7;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.popup-box h2 {
+    color: #173d2b;
+    margin-bottom: 15px;
+}
+
+.popup-box p {
+    color: #333;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.popup-buttons button {
+    min-width: 100px;
+}
+
+.popup-cancel {
+    background: #777;
+}
+
+.popup-cancel:hover {
+    background: #555;
+}
+
+.popup-confirm {
+    background: #24563a;
+}
+
+.popup-confirm:hover {
+    background: #24563a;
+}
+
+.edit-btn {
+    background: #24563a;
+    color: white;
+    border: 1px solid #24563a;
+}
+
+.edit-btn:hover {
+    background: #173d2b;
+}
+
+.delete-btn {
+    background: #f5f0e5;
+    color: #a67c32;
+    border: 1px solid #d9bd83;
+}
+
+.delete-btn:hover {
+    background: #eee5d3;
+}
+
+.edit-btn,
+.delete-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    margin: 3px;
+    min-width: 70px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.transaction-history-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+}
+
+.transaction-history-box {
+    background: #fffdf7;
+    width: 95%;
+    max-width: 1000px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.transaction-history-box h2 {
+    color: #173d2b;
+    margin-bottom: 20px;
+}
+
+.transaction-history-box table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.transaction-history-box th,
+.transaction-history-box td {
+    padding: 12px;
+    border-bottom: 1px solid #e5dfd2;
+    text-align: left;
+}
+
+.transaction-history-box th {
+    background: #24563a;
+    color: white;
+}
+
+.transaction-history-close {
+    margin-top: 20px;
+}
+
+.back-dashboard {
+    display: inline-block;
+    margin: 0 0 25px 0;
+    color: var(--green);
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-dashboard:hover {
+    color: var(--green-light);
+    transform: translateX(-3px);
+}
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    table {
+        min-width: 700px;
+    }
+
+    .popup-box {
+        padding: 20px;
+    }
+
+}
+
+</style>
+
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+</head>
+<body>
+<a href="admin-dashboard.html" class="back-dashboard">
+    ← Back to Admin Dashboard
+</a>
+    <div class="container">
+
+        <h1>Manage Students</h1>
+<div class="section">
+
+    <h2>Add New Student</h2>
+
+    <form id="studentForm">
+
+        <label for="studentName">Student Name</label>
+        <input
+            type="text"
+            id="studentName"
+            placeholder="Enter student name"
+            required
+        >
+
+        <label for="studentPhone">Phone Number</label>
+        <input
+            type="tel"
+            id="studentPhone"
+            placeholder="Enter phone number"
+            required
+        >
+
+        <button type="submit" id="addStudentBtn">
+            Add Student
+        </button>
+
+        <p id="formMessage"></p>
+
+    </form>
+
+</div>
+
+<div class="section">
+
+    <div class="section" id="editStudentSection" style="display: none;">
+
+    <h2>Edit Student</h2>
+
+    <form id="editStudentForm">
+
+        <label>Enrollment Number</label>
+        <input type="text" id="editEnrollmentNo" readonly>
+
+        <label>Student Name</label>
+        <input type="text" id="editStudentName" required>
+
+        <label>Phone Number</label>
+        <input type="tel" id="editStudentPhone" required>
+
+        <button type="submit">Update Student</button>
+        <button type="button" id="cancelEditBtn">Cancel</button>
+
+        <p id="editMessage"></p>
+
+    </form>
+
+</div>
+
+    <h2>All Students</h2>
+
+<button type="button" id="inactiveStudentsBtn">
+    View Inactive Students
+</button>
+<div class="search-container">
+    <input
+        type="text"
+        id="studentSearch"
+        placeholder="Search by enrollment number or name..."
+    >
+</div>
+    <table id="studentsTable">
+        <thead>
+            <tr>
+                <th>Enrollment Number</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Fine Balance</th>
+                <th>Actions</th>
+                <th>Fine Payment</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentsTableBody">
+        </tbody>
+    </table>
+
+</div>
+
+    </div>
+
+<script>
+
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+    
+document.getElementById("studentForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const studentName = document.getElementById("studentName").value;
+    const studentPhone = document.getElementById("studentPhone").value;
+    const formMessage = document.getElementById("formMessage");
+
+    const studentData = {
+        name: studentName,
+        phone: studentPhone
+    };
+
+    try {
+        const response = await fetch("/students", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(studentData)
+        });
+
+        if (response.ok) {
+            formMessage.textContent = "Student added successfully!";
+            formMessage.style.color = "green";
+
+            document.getElementById("studentForm").reset();
+        } else {
+            formMessage.textContent = "Failed to add student.";
+            formMessage.style.color = "red";
+        }
+
+    } catch (error) {
+        formMessage.textContent = "Something went wrong. Please try again.";
+        formMessage.style.color = "red";
+    }
+
+});
+
+async function loadStudents() {
+
+    const tableBody = document.getElementById("studentsTableBody");
+
+    try {
+        const response = await fetch("/students");
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch students");
+        }
+
+        const students = await response.json();
+
+        tableBody.innerHTML = "";
+
+        students.forEach(student => {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${student.enrollmentNo}</td>
+                <td>${student.name}</td>
+                <td>${student.phone}</td>
+                <td>₹${student.fineBalance}</td>
+                <td>
+                    <button class="edit-btn" onclick="editStudent(${student.enrollmentNo})">
+                        Edit
+                    </button>
+
+                    <button class="delete-btn" onclick="deleteStudent(${student.enrollmentNo})">
+                        Delete
+                    </button>
+
+                    <button class="edit-btn" onclick="viewTransactionHistory(${student.enrollmentNo})">
+                        Transaction History
+                    </button>
+
+                    <button class="edit-btn" onclick="returnBook(${student.enrollmentNo})">
+                        Return Book
+                    </button>
+
+                </td>
+
+                <td>
+                    ${
+                        Number(student.fineBalance) > 0
+                        ? `
+                            <button class="edit-btn"
+                                onclick="openCashPayment(${student.enrollmentNo}, ${student.fineBalance})">
+                                Pay by Cash
+                            </button>
+
+                            <button class="edit-btn"
+                                onclick="openOnlinePayment(${student.enrollmentNo}, ${student.fineBalance})">
+                                Pay Online
+                            </button>
+                        `
+                        : `<span style="color: green; font-weight: bold;">No Dues</span>`
+                    }
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load students.</td>
+            </tr>
+        `;
+    }
+}
+
+async function viewTransactionHistory(enrollmentNo) {
+
+    const historyContent = document.getElementById("transactionHistoryContent");
+
+    historyContent.innerHTML = "<p>Loading transaction history...</p>";
+
+    document.getElementById("transactionHistoryOverlay").style.display = "flex";
+
+    try {
+
+        const response = await fetch(`/book_transactions/student/${enrollmentNo}`);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch transaction history");
+        }
+
+        const transactions = await response.json();
+
+        if (transactions.length === 0) {
+
+            historyContent.innerHTML = `
+                <p>No transaction history found for this student.</p>
+            `;
+
+            return;
+        }
+
+        historyContent.innerHTML = `
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book Code</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Fine</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${transactions.map(transaction => `
+                            <tr>
+                                <td>${transaction.bookCode}</td>
+                                <td>${transaction.issueDate || "-"}</td>
+                                <td>${transaction.dueDate || "-"}</td>
+                                <td>${transaction.returnDate || "-"}</td>
+                                <td>₹${transaction.fineAmount || 0}</td>
+                                <td>${transaction.status}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+    } catch (error) {
+
+        historyContent.innerHTML = `
+            <p>Unable to load transaction history.</p>
+        `;
+
+    }
+}
+
+function closeTransactionHistory() {
+    document.getElementById("transactionHistoryOverlay").style.display = "none";
+}
+
+async function returnBook(enrollmentNo) {
+
+    const overlay = document.getElementById("returnBookOverlay");
+    const studentInfo = document.getElementById("returnStudentInfo");
+    const booksList = document.getElementById("returnBooksList");
+
+    overlay.style.display = "flex";
+
+    studentInfo.textContent = "Student Enrollment No: " + enrollmentNo;
+    booksList.innerHTML = "<p>Loading issued books...</p>";
+
+    try {
+
+        const response = await fetch(
+            `/book_transactions/student/${enrollmentNo}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load transactions");
+        }
+
+        const transactions = await response.json();
+
+        const issuedBooks = transactions.filter(
+            transaction => transaction.status === "ISSUED"
+        );
+
+        if (issuedBooks.length === 0) {
+            booksList.innerHTML = "<p>No books currently issued to this student.</p>";
+            return;
+        }
+
+        booksList.innerHTML = `
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book Code</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${issuedBooks.map(transaction => `
+                            <tr>
+                                <td>${transaction.bookCode}</td>
+                                <td>${transaction.issueDate || "-"}</td>
+                                <td>${transaction.dueDate || "-"}</td>
+                                <td>
+                                    <button class="delete-btn"
+                                        onclick="confirmReturnBook(${transaction.id}, ${enrollmentNo})">
+                                        Return
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+    } catch (error) {
+
+        booksList.innerHTML = "<p>Unable to load issued books.</p>";
+
+    }
+}
+
+function closeReturnBookPopup() {
+    document.getElementById("returnBookOverlay").style.display = "none";
+}
+
+let cashPaymentEnrollmentNo = null;
+let cashPaymentFineBalance = 0;
+
+function openCashPayment(enrollmentNo, fineBalance) {
+
+    cashPaymentEnrollmentNo = enrollmentNo;
+    cashPaymentFineBalance = Number(fineBalance);
+
+    document.getElementById("cashStudentInfo").textContent =
+        "Enrollment No: " + enrollmentNo +
+        " | Outstanding Fine: ₹" + fineBalance;
+
+    document.getElementById("cashPaymentAmount").value = "";
+
+    document.getElementById("cashPaymentAmount").max = fineBalance;
+
+    document.getElementById("cashPaymentOverlay").style.display = "flex";
+}
+
+function closeCashPaymentPopup() {
+
+    document.getElementById("cashPaymentOverlay").style.display = "none";
+
+    document.getElementById("cashPaymentAmount").value = "";
+
+    cashPaymentEnrollmentNo = null;
+    cashPaymentFineBalance = 0;
+}
+
+async function confirmCashPayment() {
+
+    const amount = Number(
+        document.getElementById("cashPaymentAmount").value
+    );
+
+    if (!amount || amount <= 0) {
+        showPopup("Warning", "Please enter a valid payment amount.", [
+            { text: "OK" }
+        ]);
+        return;
+    }
+
+    if (amount > cashPaymentFineBalance) {
+        showPopup("Warning", "Payment cannot exceed outstanding fine.", [
+            { text: "OK" }
+        ]);
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/payments/cash/${cashPaymentEnrollmentNo}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    amount: amount
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (response.ok) {
+    closeCashPaymentPopup();
+
+    await loadStudents();
+
+    window.location.href =
+
+        "/payment-result.html?payment_method=cash&payment_id=" +
+        encodeURIComponent(result.paymentId);
+}
+        else {
+
+            showPopup(
+                "Payment Failed",
+                result.message || "Unable to record cash payment.",
+                [{ text: "OK" }]
+            );
+
+        }
+
+    } catch (error) {
+
+        showPopup(
+            "Error",
+            "Something went wrong while recording the cash payment.",
+            [{ text: "OK" }]
+        );
+
+    }
+}
+
+async function confirmReturnBook(transactionId, enrollmentNo) {
+
+    showPopup(
+        "Confirm Return",
+        "Are you sure you want to return this book?",
+        [
+            {
+                text: "Cancel",
+                className: "popup-cancel"
+            },
+            {
+                text: "Return Book",
+                className: "popup-confirm",
+                callback: async function() {
+
+                    try {
+
+                        const response = await fetch(
+                            `/book_transactions/return/${transactionId}`,
+                            {
+                                method: "PUT"
+                            }
+                        );
+
+                        const result = await response.text();
+
+                        if (response.ok) {
+
+                            showPopup(
+                                "Success",
+                                result || "Book returned successfully!",
+                                [
+                                    {
+                                        text: "OK",
+                                        callback: async function() {
+                                            await returnBook(enrollmentNo);
+                                            await loadStudents();
+                                        }
+                                    }
+                                ]
+                            );
+
+                        } else {
+
+                            showPopup(
+                                "Error",
+                                result || "Failed to return book.",
+                                [{ text: "OK" }]
+                            );
+
+                        }
+
+                    } catch (error) {
+
+                        showPopup(
+                            "Error",
+                            "Something went wrong while returning the book.",
+                            [{ text: "OK" }]
+                        );
+
+                    }
+                }
+            }
+        ]
+    );
+}
+
+
+
+async function openOnlinePayment(enrollmentNo, fineBalance) {
+
+    const amount = Number(fineBalance);
+
+    if (!enrollmentNo || !amount || amount <= 0) {
+        showPopup("Warning", "No outstanding fine available.", [
+            { text: "OK" }
+        ]);
+        return;
+    }
+
+    try {
+        // Create Cashfree order
+        const response = await fetch(
+            `/payments/create/${enrollmentNo}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    amount: amount
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.Message ||
+                "Unable to create payment order."
+            );
+        }
+
+        const paymentSessionId = data.paymentSessionId;
+        const orderId = data.orderId;
+
+        if (!paymentSessionId || !orderId) {
+            throw new Error("Cashfree payment details not received.");
+        }
+
+        // Open Cashfree checkout
+        const cashfree = Cashfree({
+            mode: "sandbox"
+        });
+
+        await cashfree.checkout({
+            paymentSessionId: paymentSessionId,
+            redirectTarget: "_self"
+        });
+
+        // Verify payment
+        const verifyResponse = await fetch(
+            `/payments/verify/${encodeURIComponent(orderId)}`,
+            {
+                method: "POST"
+            }
+        );
+
+        const verifyData = await verifyResponse.json();
+
+        if (!verifyResponse.ok) {
+            throw new Error(
+                verifyData.message || "Payment verification failed."
+            );
+        }
+
+        if (verifyData.status === "PAID") {
+
+            window.location.href =
+                "/payment-result.html?order_id=" +
+                encodeURIComponent(orderId);
+
+        } else {
+            showPopup(
+                "Payment Not Confirmed",
+                "Current payment status: " + verifyData.status,
+                [{ text: "OK", callback: loadStudents }]
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Online payment error:", error);
+
+        showPopup(
+            "Payment Error",
+            error.message || "Unable to process online payment.",
+            [{ text: "OK" }]
+        );
+    }
+}
+
+
+loadStudents();
+
+document.getElementById("inactiveStudentsBtn").addEventListener("click", function() {
+
+    const button = document.getElementById("inactiveStudentsBtn");
+
+    if (button.textContent.trim() === "View Inactive Students") {
+        showInactiveStudents();
+        button.textContent = "View Active Students";
+    } else {
+        loadStudents();
+        button.textContent = "View Inactive Students";
+    }
+
+});
+
+async function showInactiveStudents() {
+
+    const tableBody = document.getElementById("studentsTableBody");
+
+    try {
+        const response = await fetch("/students/inactive");
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch inactive students");
+        }
+
+        const students = await response.json();
+
+        tableBody.innerHTML = "";
+
+        students.forEach(student => {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${student.enrollmentNo}</td>
+                <td>${student.name}</td>
+                <td>${student.phone}</td>
+                <td>₹${student.fineBalance}</td>
+                <td>
+    <button class="edit-btn" onclick="reactivateStudent(${student.enrollmentNo})">
+        Reactivate
+    </button>
+
+    <button class="edit-btn" onclick="viewTransactionHistory(${student.enrollmentNo})">
+        Transaction History
+    </button>
+</td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load inactive students.</td>
+            </tr>
+        `;
+    }
+}
+
+document.getElementById("studentSearch").addEventListener("input", function() {
+
+    const searchValue = this.value.toLowerCase();
+    const rows = document.querySelectorAll("#studentsTableBody tr");
+
+    rows.forEach(row => {
+
+        const enrollmentNo = row.cells[0].textContent.toLowerCase();
+        const studentName = row.cells[1].textContent.toLowerCase();
+
+        if (enrollmentNo.includes(searchValue) || studentName.includes(searchValue)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+});
+
+async function editStudent(enrollmentNo) {
+
+    try {
+        const response = await fetch(`/students/${enrollmentNo}`);
+
+        if (!response.ok) {
+            showPopup("Error", "Unable to fetch student details.", [
+                { text: "OK" }
+            ]);
+            return;
+        }
+
+        const student = await response.json();
+
+        document.getElementById("editEnrollmentNo").value = student.enrollmentNo;
+        document.getElementById("editStudentName").value = student.name;
+        document.getElementById("editStudentPhone").value = student.phone;
+
+        document.getElementById("editStudentSection").style.display = "block";
+
+    } catch (error) {
+        showPopup("Error", "Something went wrong while fetching student details.", [
+            { text: "OK" }
+        ]);
+    }
+}
+
+document.getElementById("editStudentForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const enrollmentNo = document.getElementById("editEnrollmentNo").value;
+    const name = document.getElementById("editStudentName").value;
+    const phone = document.getElementById("editStudentPhone").value;
+    const editMessage = document.getElementById("editMessage");
+
+    const updatedStudent = {
+        name: name,
+        phone: phone
+    };
+
+    try {
+        const response = await fetch(`/students/${enrollmentNo}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedStudent)
+        });
+
+        if (response.ok) {
+
+            showPopup("Success", "Student updated successfully!", [
+                { text: "OK" }
+            ]);
+
+            await loadStudents();
+
+            setTimeout(() => {
+                document.getElementById("editStudentSection").style.display = "none";
+            }, 1500);
+
+        } else {
+                showPopup("Error", "Failed to update student.", [
+                    { text: "OK" }
+                ]);
+        }
+
+    } catch (error) {
+        showPopup("Error", "Something went wrong while updating the student.", [
+                { text: "OK" }
+            ]);
+    }
+
+});
+
+
+async function deleteStudent(enrollmentNo) {
+
+    showPopup(
+        "Confirm Deletion",
+        "Are you sure you want to delete student " + enrollmentNo + "?",
+        [
+            {
+                text: "Cancel",
+                className: "popup-cancel"
+            },
+            {
+                text: "Delete",
+                className: "popup-confirm",
+                callback: async function() {
+
+                    try {
+                        const response = await fetch(`/students/${enrollmentNo}`, {
+                            method: "DELETE"
+                        });
+
+                        const result = await response.text();
+                        console.log("Delete response:", response.status, result);
+
+                        if (response.ok) {
+
+                            await loadStudents();
+
+                            showPopup(
+                                "Success",
+                                "Student deleted successfully!",
+                                [
+                                    {
+                                        text: "OK"
+                                    }
+                                ]
+                            );
+
+                        } else {
+
+                            showPopup(
+                                "Error",
+                                "Failed to delete student.",
+                                [
+                                    {
+                                        text: "OK"
+                                    }
+                                ]
+                            );
+
+                        }
+
+                    } catch (error) {
+
+                        showPopup(
+                            "Error",
+                            "Something went wrong while deleting the student.",
+                            [
+                                {
+                                    text: "OK"
+                                }
+                            ]
+                        );
+
+                    }
+                }
+            }
+        ]
+    );
+}
+
+let popupCallback = null;
+
+function showPopup(title, message, buttons) {
+
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupMessage").textContent = message;
+
+    const popupButtons = document.getElementById("popupButtons");
+    popupButtons.innerHTML = "";
+
+    buttons.forEach(buttonInfo => {
+
+        const button = document.createElement("button");
+        button.textContent = buttonInfo.text;
+        button.className = buttonInfo.className || "";
+
+        button.onclick = function() {
+            document.getElementById("popupOverlay").style.display = "none";
+
+            if (buttonInfo.callback) {
+                buttonInfo.callback();
+            }
+        };
+
+        popupButtons.appendChild(button);
+    });
+
+    document.getElementById("popupOverlay").style.display = "flex";
+}
+
+document.getElementById("cancelEditBtn").addEventListener("click", function() {
+
+    document.getElementById("editStudentSection").style.display = "none";
+
+    document.getElementById("editStudentForm").reset();
+
+    document.getElementById("editMessage").textContent = "";
+
+});
+
+async function reactivateStudent(enrollmentNo) {
+
+    try {
+        const response = await fetch(`/students/${enrollmentNo}/reactivate`, {
+            method: "PUT"
+        });
+
+        const result = await response.text();
+
+        if (response.ok) {
+
+            showPopup("Success", result, [
+                {
+                    text: "OK",
+                    callback: async function() {
+                        await showInactiveStudents();
+                    }
+                }
+            ]);
+
+        } else {
+            showPopup("Error", result, [
+                { text: "OK" }
+            ]);
+        }
+
+    } catch (error) {
+        showPopup("Error", "Something went wrong while reactivating the student.", [
+            { text: "OK" }
+        ]);
+    }
+}
+
+loadStudents();
+
+</script>
+
+<div id="popupOverlay" class="popup-overlay">
+
+    <div class="popup-box">
+
+        <h2 id="popupTitle">Confirmation</h2>
+
+        <p id="popupMessage"></p>
+
+        <div id="popupButtons" class="popup-buttons"></div>
+
+    </div>
+
+</div>
+
+<div id="transactionHistoryOverlay" class="transaction-history-overlay">
+
+    <div class="transaction-history-box">
+
+        <h2>Student Transaction History</h2>
+
+        <div id="transactionHistoryContent"></div>
+
+        <button type="button"
+                class="transaction-history-close"
+                onclick="closeTransactionHistory()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Return Book Popup -->
+<div id="returnBookOverlay" class="popup-overlay" style="display: none;">
+    <div class="popup-box">
+        <h2>Return Book</h2>
+
+        <p id="returnStudentInfo"></p>
+
+        <div id="returnBooksList">
+            Loading issued books...
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button class="delete-btn" onclick="closeReturnBookPopup()">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Cash Payment Popup -->
+<div id="cashPaymentOverlay" class="popup-overlay" style="display: none;">
+
+    <div class="popup-box">
+
+        <h2>Cash Fine Payment</h2>
+
+        <p id="cashStudentInfo"></p>
+
+        <label for="cashPaymentAmount">Amount Received (₹)</label>
+
+        <input
+            type="number"
+            id="cashPaymentAmount"
+            placeholder="Enter cash amount"
+            min="1"
+            step="0.01"
+        >
+
+        <div class="popup-buttons" style="margin-top: 20px;">
+
+            <button class="edit-btn" onclick="confirmCashPayment()">
+                Confirm Payment
+            </button>
+
+            <button class="delete-btn" onclick="closeCashPaymentPopup()">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

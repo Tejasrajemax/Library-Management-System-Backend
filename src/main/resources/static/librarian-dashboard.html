@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Dashboard</title>
+    
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f4e9;
+        color: #263b2d;
+        margin: 0;
+        padding: 30px;
+    }
+
+    h1 {
+        color: #173f2b;
+    }
+
+    .profile-section {
+        background: #fffdf5;
+        padding: 25px;
+        margin-top: 25px;
+        border-radius: 12px;
+        border: 1px solid #e5dcc8;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .profile-section h2 {
+        color: #173f2b;
+        margin-bottom: 12px;
+    }
+
+    .profile-section p {
+        color: #59665b;
+        line-height: 1.6;
+    }
+</style>
+
+</head>
+
+<body>
+    <h1>Welcome to Librarian Dashboard</h1>
+    <p>Librarian login successful.</p>
+    <div class="profile-section">
+    <h2>My Profile</h2>
+    <p>View your account details and update information when Admin grants permission.</p>
+
+    <div id="profileDetails">
+        <p>Loading profile...</p>
+    </div>
+    <div id="permissionStatus"></div>
+    <div id="profileUpdateForm"></div>
+</div>
+
+<script>
+
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+    
+    async function loadMyProfile() {
+        const response = await fetch("/librarians/me");
+
+        if (response.ok) {
+            const librarian = await response.json();
+
+            document.getElementById("profileDetails").innerHTML = `
+                <p><strong>Librarian ID:</strong> ${librarian.librarianId}</p>
+                <p><strong>Name:</strong> ${librarian.name}</p>
+                <p><strong>Phone:</strong> ${librarian.phone}</p>
+            `;
+        } else {
+            document.getElementById("profileDetails").innerHTML =
+                "<p>Unable to load profile.</p>";
+        }
+    }
+        loadMyProfile();
+
+    async function loadUpdatePermission() {
+        const response = await fetch("/librarians/me/permission");
+
+        if (response.ok) {
+            const permission = await response.json();
+
+            const permissionStatus = document.getElementById("permissionStatus");
+
+            if (permission.hasPermission) {
+                permissionStatus.innerHTML =
+                    "<p>Admin has granted you permission to update your profile.</p>";
+
+                let formHTML = "<h3>Update Your Profile</h3>";
+
+                if (permission.allowName) {
+                    formHTML += `
+                        <label>Name:</label>
+                        <input type="text" id="updateName">
+                    `;
+                }
+
+                if (permission.allowPhone) {
+                    formHTML += `
+                        <label>Phone Number:</label>
+                        <input type="text" id="updatePhone">
+                    `;
+                }
+
+                if (permission.allowPassword) {
+                    formHTML += `
+                        <label>New Password:</label>
+                        <input type="password" id="updatePassword">
+                    `;
+                }
+
+                formHTML += `
+                    <button type="button" onclick="submitProfileUpdate()">
+                        Update Profile
+                    </button>
+                `;
+
+                document.getElementById("profileUpdateForm").innerHTML = formHTML;
+
+            } else {
+                permissionStatus.innerHTML =
+                    "<p>No profile update permission has been granted.</p>";
+            }
+
+        } else {
+            document.getElementById("permissionStatus").innerHTML =
+                "<p>Unable to check update permission.</p>";
+        }
+    }
+        loadUpdatePermission();
+
+    async function submitProfileUpdate() {
+        const updatedData = {};
+
+        const nameInput = document.getElementById("updateName");
+        if (nameInput) {
+            updatedData.name = nameInput.value;
+        }
+
+        const phoneInput = document.getElementById("updatePhone");
+        if (phoneInput) {
+            updatedData.phone = phoneInput.value;
+        }
+
+        const passwordInput = document.getElementById("updatePassword");
+        if (passwordInput) {
+            updatedData.password = passwordInput.value;
+
+            // Send the update request to Spring Boot
+            const response = await fetch("/librarians/me", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedData)
+            });
+
+            const result = await response.json();
+
+            console.log(result);
+        }
+    }
+
+</script>
+</body>
+</html>

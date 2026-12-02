@@ -27,6 +27,9 @@ public class Student {
     @Column(name = "fine_balance", nullable = false)
     private BigDecimal fineBalance = BigDecimal.ZERO;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     // insertable and updatable means to controls database value
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -80,5 +83,13 @@ public class Student {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

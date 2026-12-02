@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fine Payment History</title>
+
+    <style>
+        :root {
+            --green: #164438;
+            --ivory: #f7f4ea;
+            --gold: #c99a3d;
+            --white: #ffffff;
+            --border: #ddd6c5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: var(--ivory);
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        main {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-dashboard {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--green);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-dashboard:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            color: var(--green);
+            margin-top: 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+#paymentsTable {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+    background: var(--white);
+}
+
+#paymentsTable th,
+#paymentsTable td {
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+#paymentsTable th {
+    background: var(--green);
+    color: var(--white);
+    font-size: 14px;
+}
+
+#paymentsTable td {
+    font-size: 14px;
+}
+
+#paymentsTable tbody tr:nth-child(even) {
+    background: var(--ivory);
+}
+
+#paymentsTable tbody tr:hover {
+    background: #e9efe9;
+}
+
+#paymentSearch {
+    width: 100%;
+    max-width: 600px;
+    padding: 12px 15px;
+    margin: 15px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+#paymentSearch:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 5px rgba(22, 68, 56, 0.2);
+}
+
+    </style>
+</head>
+
+<body>
+
+    <main>
+
+        <a href="admin-dashboard.html" class="back-dashboard">
+            ← Back to Admin Dashboard
+        </a>
+
+        <h1>Fine Payment History</h1>
+        <section>
+    <h2>All Fine Payments</h2>
+<input
+    type="text"
+    id="paymentSearch"
+    placeholder="Search by enrollment number, order ID, receipt number, or payment ID..."
+>
+    <div class="table-container">
+        <table id="paymentsTable">
+            <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Enrollment No.</th>
+                    <th>Order ID</th>
+                    <th>Receipt Number</th>
+                    <th>Cashfree Payment ID</th>
+                    <th>Amount</th>
+                    <th>Currency</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Paid At</th>
+                </tr>
+            </thead>
+
+            <tbody id="paymentsTableBody">
+                <tr>
+                    <td colspan="10">Loading payment history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+    </main>
+
+    <script>
+if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.replace("admin-login.html");
+    }
+
+    let allPayments = [];
+
+    // Load all fine payments from backend
+    async function loadPayments() {
+        const tableBody = document.getElementById("paymentsTableBody");
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="10">Loading payment history...</td>
+            </tr>
+        `;
+
+        try {
+            const response = await fetch("/payments/history");
+
+            if (!response.ok) {
+                throw new Error("Failed to load payment history.");
+            }
+
+            allPayments = await response.json();
+
+            displayPayments(allPayments);
+
+        } catch (error) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10">${error.message}</td>
+                </tr>
+            `;
+        }
+    }
+
+    // Display payments in table
+    function displayPayments(payments) {
+        const tableBody = document.getElementById("paymentsTableBody");
+
+        if (!payments || payments.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10">No payment records found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = payments.map(payment => `
+            <tr>
+                <td>${payment.id ?? "-"}</td>
+                <td>${payment.enrollmentNo ?? "-"}</td>
+                <td>${payment.orderId ?? "-"}</td>
+                <td>${payment.receiptNumber ?? "-"}</td>
+                <td>${payment.cfPaymentId ?? "-"}</td>
+                <td>₹${payment.amount ?? 0}</td>
+                <td>${payment.currency ?? "-"}</td>
+                <td>${payment.status ?? "-"}</td>
+                <td>${payment.createdAt ?? "-"}</td>
+                <td>${payment.paidAt ?? "-"}</td>
+            </tr>
+        `).join("");
+    }
+
+    // Search payment records
+document.getElementById("paymentSearch").addEventListener("input", function () {
+    const searchValue = this.value.toLowerCase().trim();
+
+    const filteredPayments = allPayments.filter(payment =>
+        String(payment.enrollmentNo ?? "").toLowerCase().includes(searchValue) ||
+        String(payment.orderId ?? "").toLowerCase().includes(searchValue) ||
+        String(payment.receiptNumber ?? "").toLowerCase().includes(searchValue) ||
+        String(payment.cfPaymentId ?? "").toLowerCase().includes(searchValue)
+    );
+
+    displayPayments(filteredPayments);
+});
+    // Load payments when page opens
+    loadPayments();
+</script>
+</body>
+</html>

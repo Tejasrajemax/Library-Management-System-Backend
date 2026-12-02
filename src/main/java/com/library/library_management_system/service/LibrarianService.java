@@ -80,6 +80,27 @@ public class LibrarianService {
         return librarianRepository.save(existingLibrarian);
     }
 
+    public Librarian updateLibrarianProfile(String librarianId, String name, String phone, String password){
+        Librarian existingLibrarian = librarianRepository.findByLibrarianId(librarianId).orElse(null);
+        if(existingLibrarian == null){
+            return null;
+        }
+
+        if(name != null && !name.isBlank()){
+            existingLibrarian.setName(name);
+        }
+        
+        if(phone != null && !phone.isBlank()){
+            existingLibrarian.setPhone(phone);
+        }
+
+        if(password != null && !password.isBlank()){
+            existingLibrarian.setPassword(passwordEncoder.encode(password));
+        }
+
+        return librarianRepository.save(existingLibrarian);
+    }
+
     public boolean deleteLibrarian(String librarianId) {
         Librarian existingLibrarian =
                 librarianRepository.findByLibrarianId(librarianId).orElse(null);
